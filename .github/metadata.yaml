@@ -1,0 +1,13 @@
+# .github/metadata.yaml
+description: "Swift implementation of Unicode CLDR locale data: month and weekday names, date formats, number symbols and patterns, plural rules."
+topics:
+  - standards
+  - unicode
+  - cldr
+  - locale
+  - plural-rules
+  - i18n
+homepage: "https://rule.codes"
+readme:
+  family: E
+layer: standards
