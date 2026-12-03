@@ -18,7 +18,6 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-bcp-47", branch: "main"),
         .package(url: "https://github.com/rule-codes/iso-8601", branch: "main"),
-        .package(url: "https://github.com/rule-codes/locale-standard", branch: "main"),
     ],
     targets: [
         .target(
@@ -27,7 +26,6 @@ let package = Package(
                 .product(name: "BCP 47", package: "ietf-bcp-47"),
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "ISO 8601", package: "iso-8601"),
-                .product(name: "Locale Standard", package: "locale-standard"),
             ]
         ),
         .testTarget(

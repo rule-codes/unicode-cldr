@@ -1,5 +1,4 @@
 import BCP_47
-import Locale_Standard
 
 extension CLDR {
 
@@ -10,10 +9,6 @@ extension CLDR {
 }
 
 extension CLDR.Resolution {
-
-    init(_ locale: Locale) {
-        self.init(identifier: locale.description)
-    }
 
     init(_ tag: BCP47.Tag) {
         self.init(identifier: tag.value)

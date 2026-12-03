@@ -17,7 +17,7 @@ extension `CLDR Tests`.Test.Unit {
         let date = try ISO.`8601`.CalendarDate(year: 2026, month: 11, day: 10)
         #expect(date.formatted(.long, in: .nl) == "10 november 2026")
         #expect(date.formatted(.long, in: .en) == "November 10, 2026")
-        #expect(date.formatted(.long, in: Locale(language: .en, region: .gb)) == "10 November 2026")
+        #expect(date.formatted(.long, in: try BCP47.Tag("en-GB")) == "10 November 2026")
         #expect(CLDR.months(.wide, in: .nl)[.march] == "maart")
         #expect(CLDR.plural(3, in: .nl) == .other)
         #expect(1234.5.formatted(.decimal, in: .nl) == "1.234,5")

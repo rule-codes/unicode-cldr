@@ -35,14 +35,6 @@ extension `CLDR.Resolution Tests`.Test.Unit {
     }
 
     @Test
-    func `a Locale and its tag resolve alike`() throws {
-        let locale = Locale(language: .pt, region: .pt)
-        #expect(CLDR.identifier(in: locale) == "pt-PT")
-        #expect(CLDR.identifier(in: try locale.languageTag()) == "pt-PT")
-        #expect(CLDR.identifier(in: Locale(language: .zh, script: .Hant)) == "zh-Hant")
-    }
-
-    @Test
     func `every identifier resolves to data equal to its own`() throws {
         for identifier in CLDR.identifiers {
             let tag = try BCP47.Tag(identifier)
