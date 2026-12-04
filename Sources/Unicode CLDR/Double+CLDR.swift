@@ -2,20 +2,20 @@ public import BCP_47
 
 extension Double {
 
-    public func formatted(_ format: CLDR.Number.Format, in tag: BCP47.Tag) -> String {
-        formatted(format, CLDR.Resolution(tag).record.number)
+    public func formatted(_ format: Unicode.CLDR.Number.Format, in tag: BCP47.Tag) -> String {
+        formatted(format, Unicode.CLDR.Resolution(tag).record.number)
     }
 
-    public func formattedParts(_ format: CLDR.Number.Format, in tag: BCP47.Tag) -> [CLDR.Number.Part] {
-        formattedParts(format, CLDR.Resolution(tag).record.number)
+    public func formattedParts(_ format: Unicode.CLDR.Number.Format, in tag: BCP47.Tag) -> [Unicode.CLDR.Number.Part] {
+        formattedParts(format, Unicode.CLDR.Resolution(tag).record.number)
     }
 
-    func formatted(_ format: CLDR.Number.Format, _ data: CLDR.Number.Data) -> String {
+    func formatted(_ format: Unicode.CLDR.Number.Format, _ data: Unicode.CLDR.Number.Data) -> String {
         formattedParts(format, data).map(\.text).joined()
     }
 
-    func formattedParts(_ format: CLDR.Number.Format, _ data: CLDR.Number.Data) -> [CLDR.Number.Part] {
-        guard let decimal = CLDR.Number.Decimal(self) else {
+    func formattedParts(_ format: Unicode.CLDR.Number.Format, _ data: Unicode.CLDR.Number.Data) -> [Unicode.CLDR.Number.Part] {
+        guard let decimal = Unicode.CLDR.Number.Decimal(self) else {
             if isNaN {
                 return [.nan(data.symbols.nan)]
             }
