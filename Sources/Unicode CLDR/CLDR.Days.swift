@@ -5,10 +5,6 @@ extension CLDR {
     public struct Days: Sendable, Hashable {
 
         public let names: [String]
-
-        init(names: [String]) {
-            self.names = names
-        }
     }
 }
 

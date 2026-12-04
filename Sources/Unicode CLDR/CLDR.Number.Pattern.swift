@@ -17,24 +17,6 @@ extension CLDR.Number {
         public let maximumFractionDigits: Cardinal
 
         public let grouping: Grouping?
-
-        init(
-            text: String,
-            positive: Affixes,
-            negative: Affixes?,
-            minimumIntegerDigits: Cardinal,
-            minimumFractionDigits: Cardinal,
-            maximumFractionDigits: Cardinal,
-            grouping: Grouping?
-        ) {
-            self.text = text
-            self.positive = positive
-            self.negative = negative
-            self.minimumIntegerDigits = minimumIntegerDigits
-            self.minimumFractionDigits = minimumFractionDigits
-            self.maximumFractionDigits = maximumFractionDigits
-            self.grouping = grouping
-        }
     }
 }
 

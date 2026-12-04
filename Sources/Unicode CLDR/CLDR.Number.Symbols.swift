@@ -13,14 +13,5 @@ extension CLDR.Number {
         public let infinity: String
 
         public let nan: String
-
-        init(decimal: String, group: String, minusSign: String, plusSign: String, infinity: String, nan: String) {
-            self.decimal = decimal
-            self.group = group
-            self.minusSign = minusSign
-            self.plusSign = plusSign
-            self.infinity = infinity
-            self.nan = nan
-        }
     }
 }

@@ -5,11 +5,6 @@ extension CLDR.Date {
         public let text: String
 
         public let elements: [Element]
-
-        init(text: String, elements: [Element]) {
-            self.text = text
-            self.elements = elements
-        }
     }
 }
 
