@@ -1,4 +1,4 @@
-import BCP_47
+import IETF_BCP_47
 
 extension Unicode.CLDR {
 
@@ -10,7 +10,7 @@ extension Unicode.CLDR {
 
 extension Unicode.CLDR.Resolution {
 
-    init(_ tag: BCP47.Tag) {
+    init(_ tag: IETF.BCP.`47`.Tag) {
         self.init(identifier: tag.value)
     }
 

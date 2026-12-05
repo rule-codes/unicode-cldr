@@ -1,16 +1,16 @@
-public import BCP_47
+public import IETF_BCP_47
 
 extension Unicode.CLDR.Number.Decimal {
 
-    public func rounded(_ format: Unicode.CLDR.Number.Format, in tag: BCP47.Tag) -> Self {
+    public func rounded(_ format: Unicode.CLDR.Number.Format, in tag: IETF.BCP.`47`.Tag) -> Self {
         format.rounded(self, Unicode.CLDR.Resolution(tag).record.number.pattern)
     }
 
-    public func formatted(_ format: Unicode.CLDR.Number.Format, in tag: BCP47.Tag) -> String {
+    public func formatted(_ format: Unicode.CLDR.Number.Format, in tag: IETF.BCP.`47`.Tag) -> String {
         formatted(format, Unicode.CLDR.Resolution(tag).record.number)
     }
 
-    public func formattedParts(_ format: Unicode.CLDR.Number.Format, in tag: BCP47.Tag) -> [Unicode.CLDR.Number.Part] {
+    public func formattedParts(_ format: Unicode.CLDR.Number.Format, in tag: IETF.BCP.`47`.Tag) -> [Unicode.CLDR.Number.Part] {
         formattedParts(format, Unicode.CLDR.Resolution(tag).record.number)
     }
 

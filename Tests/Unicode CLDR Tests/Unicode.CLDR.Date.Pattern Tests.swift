@@ -22,13 +22,13 @@ extension `Unicode.CLDR.Date.Pattern Tests`.Test.Unit {
         #expect(date.formatted(.short, in: .en) == "11/10/26")
         #expect(date.formatted(.long, in: .ja) == "2026年11月10日")
         #expect(date.formatted(.long, in: .ru) == "10 ноября 2026\u{202F}г.")
-        #expect(date.formatted(.long, in: try BCP47.Tag("de-AT")) == "10. November 2026")
+        #expect(date.formatted(.long, in: try IETF.BCP.`47`.Tag("de-AT")) == "10. November 2026")
     }
 
     @Test
     func `dates use the locale's default digits`() throws {
         let date = try ISO.`8601`.CalendarDate(year: 2026, month: 11, day: 10)
-        let bengali = try BCP47.Tag("bn")
+        let bengali = try IETF.BCP.`47`.Tag("bn")
         #expect(Unicode.CLDR.digits(in: bengali) == ["০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯"])
         #expect(date.formatted(.long, in: bengali) == "১০ নভেম্বর, ২০২৬")
     }
@@ -36,7 +36,7 @@ extension `Unicode.CLDR.Date.Pattern Tests`.Test.Unit {
     @Test
     func `every generated pattern is the parse of its text`() throws {
         for identifier in Unicode.CLDR.identifiers {
-            let tag = try BCP47.Tag(identifier)
+            let tag = try IETF.BCP.`47`.Tag(identifier)
             for style in Unicode.CLDR.Date.Style.allCases {
                 let pattern = Unicode.CLDR.dateFormat(style, in: tag)
                 #expect(try Unicode.CLDR.Date.Pattern(pattern.text) == pattern)

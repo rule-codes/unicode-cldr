@@ -23,7 +23,7 @@ let package = Package(
         .target(
             name: "Unicode CLDR",
             dependencies: [
-                .product(name: "BCP 47", package: "ietf-bcp-47"),
+                .product(name: "IETF BCP 47", package: "ietf-bcp-47"),
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "ISO 8601", package: "iso-8601"),
             ]

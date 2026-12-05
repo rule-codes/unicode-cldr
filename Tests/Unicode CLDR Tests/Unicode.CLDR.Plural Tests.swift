@@ -18,7 +18,7 @@ extension `Unicode.CLDR.Plural Tests`.Test.Unit {
         var count = 0
         for line in block.split(separator: "\n") {
             let fields = line.split(separator: " ")
-            let tag = try BCP47.Tag(fields[0])
+            let tag = try IETF.BCP.`47`.Tag(fields[0])
             for value in fields.dropFirst(2) {
                 let category = Unicode.CLDR.plural(try Unicode.CLDR.Plural.Operands(value), kind, in: tag)
                 #expect(category.rawValue == fields[1], "\(fields[0]) \(value)")
@@ -31,7 +31,7 @@ extension `Unicode.CLDR.Plural Tests`.Test.Unit {
     @Test
     func `every generated rule is the parse of its source`() throws {
         for identifier in Unicode.CLDR.identifiers {
-            let tag = try BCP47.Tag(identifier)
+            let tag = try IETF.BCP.`47`.Tag(identifier)
             for kind in Unicode.CLDR.Plural.Kind.allCases {
                 for rule in Unicode.CLDR.pluralRules(kind, in: tag).rules {
                     #expect(try Unicode.CLDR.Plural.Rule(rule.category, parsing: rule.source) == rule)

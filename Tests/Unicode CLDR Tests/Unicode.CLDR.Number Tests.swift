@@ -134,14 +134,14 @@ extension `Unicode.CLDR.Number Tests`.Test.Unit {
 
     @Test
     func `the locale's default numbering system supplies the digits`() throws {
-        #expect(1234.formatted(.decimal, in: try BCP47.Tag("bn")) == "১,২৩৪")
-        #expect(1234.formatted(.decimal, in: try BCP47.Tag("mr")) == "१,२३४")
+        #expect(1234.formatted(.decimal, in: try IETF.BCP.`47`.Tag("bn")) == "১,২৩৪")
+        #expect(1234.formatted(.decimal, in: try IETF.BCP.`47`.Tag("mr")) == "१,२३४")
     }
 
     @Test
     func `every generated pattern is the parse of its text`() throws {
         for identifier in Unicode.CLDR.identifiers {
-            let pattern = Unicode.CLDR.decimalPattern(in: try BCP47.Tag(identifier))
+            let pattern = Unicode.CLDR.decimalPattern(in: try IETF.BCP.`47`.Tag(identifier))
             #expect(try Unicode.CLDR.Number.Pattern(pattern.text) == pattern)
         }
     }

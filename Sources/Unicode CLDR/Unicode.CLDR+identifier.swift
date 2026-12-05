@@ -1,4 +1,4 @@
-public import BCP_47
+public import IETF_BCP_47
 
 extension Unicode.CLDR {
 
@@ -6,7 +6,7 @@ extension Unicode.CLDR {
         Record.identifiers
     }
 
-    public static func identifier(in tag: BCP47.Tag) -> String {
+    public static func identifier(in tag: IETF.BCP.`47`.Tag) -> String {
         Resolution(tag).identifier
     }
 }
