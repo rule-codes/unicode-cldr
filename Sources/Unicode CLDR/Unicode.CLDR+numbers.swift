@@ -1,5 +1,5 @@
-public import IETF_BCP_47
 public import Cardinal
+public import IETF_BCP_47
 
 extension Unicode.CLDR {
 
