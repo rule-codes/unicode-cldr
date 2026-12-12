@@ -39,17 +39,16 @@ extension Unicode.CLDR.Number.Decimal {
         guard value.isFinite else {
             return nil
         }
-        let parsed: Parsed
+        var parsed: Parsed
         do throws(Error) {
             parsed = try Self.parse(value.magnitude.description, exponentLeadingZeros: true)
         } catch {
             return nil
         }
-        var digits = parsed.digits
-        while let last = digits.last, last == 0, digits.count > parsed.point {
-            digits.removeLast()
+        while let last = parsed.digits.last, last == 0, parsed.digits.count > parsed.point {
+            parsed.digits.removeLast()
         }
-        self.init(negative: value.sign == .minus, digits: digits, point: parsed.point)
+        self.init(negative: value.sign == .minus, digits: parsed.digits, point: parsed.point)
     }
 
     public init(_ text: some StringProtocol) throws(Error) {
@@ -60,72 +59,98 @@ extension Unicode.CLDR.Number.Decimal {
     typealias Parsed = (negative: Bool, digits: [UInt8], point: Int)
 
     static func parse(_ text: some StringProtocol, exponentLeadingZeros: Bool) throws(Error) -> Parsed {
-        let characters = Array(text)
-        var index = 0
-        var negative = false
-        if index < characters.count, characters[index] == "-" {
-            negative = true
-            index += 1
-        }
-        func digit(_ character: Character) -> UInt8? {
-            guard let ascii = character.asciiValue, (48...57).contains(ascii) else {
+        let bytes = text.utf8
+        var index = bytes.startIndex
+        func digit() -> UInt8? {
+            guard index < bytes.endIndex else {
                 return nil
             }
-            return ascii - 48
+            let byte = bytes[index]
+            guard (48...57).contains(byte) else {
+                return nil
+            }
+            return byte - 48
         }
-        var integer: [UInt8] = []
-        while index < characters.count, let value = digit(characters[index]) {
-            integer.append(value)
-            index += 1
+        func next(_ byte: UInt8) -> Bool {
+            index < bytes.endIndex && bytes[index] == byte
         }
-        guard !integer.isEmpty else {
+        var negative = false
+        if next(45) {
+            negative = true
+            bytes.formIndex(after: &index)
+        }
+        var digits: [UInt8] = []
+        digits.reserveCapacity(bytes.count)
+        var leading: UInt8?
+        var integerCount = 0
+        while let value = digit() {
+            if integerCount == 0 {
+                leading = value
+            }
+            if value != 0 || !digits.isEmpty {
+                digits.append(value)
+            }
+            integerCount += 1
+            bytes.formIndex(after: &index)
+        }
+        guard integerCount > 0 else {
             throw .missingDigits
         }
-        guard integer.count == 1 || integer[0] != 0 else {
+        guard integerCount == 1 || leading != 0 else {
             throw .leadingZero
         }
-        var fraction: [UInt8] = []
-        if index < characters.count, characters[index] == "." {
-            index += 1
-            while index < characters.count, let value = digit(characters[index]) {
-                fraction.append(value)
-                index += 1
+        var point = digits.count
+        if next(46) {
+            bytes.formIndex(after: &index)
+            var fractionCount = 0
+            while let value = digit() {
+                if value != 0 || !digits.isEmpty {
+                    digits.append(value)
+                } else {
+                    point -= 1
+                }
+                fractionCount += 1
+                bytes.formIndex(after: &index)
             }
-            guard !fraction.isEmpty else {
+            guard fractionCount > 0 else {
                 throw .missingDigits
             }
         }
-        var exponent = 0
-        if index < characters.count, characters[index] == "e" || characters[index] == "E" {
-            index += 1
+        if next(101) || next(69) {
+            bytes.formIndex(after: &index)
             var exponentNegative = false
-            if index < characters.count, characters[index] == "+" || characters[index] == "-" {
-                exponentNegative = characters[index] == "-"
-                index += 1
+            if next(43) || next(45) {
+                exponentNegative = next(45)
+                bytes.formIndex(after: &index)
             }
-            var exponentDigits: [UInt8] = []
-            while index < characters.count, let value = digit(characters[index]) {
-                exponentDigits.append(value)
-                index += 1
+            var exponent = 0
+            var exponentCount = 0
+            var exponentLeading: UInt8?
+            while let value = digit() {
+                if exponentCount == 0 {
+                    exponentLeading = value
+                }
+                exponentCount += 1
+                if exponentCount <= 6 {
+                    exponent = exponent * 10 + Int(value)
+                }
+                bytes.formIndex(after: &index)
             }
-            guard !exponentDigits.isEmpty else {
+            guard exponentCount > 0 else {
                 throw .missingDigits
             }
-            guard exponentLeadingZeros || exponentDigits.count == 1 || exponentDigits[0] != 0 else {
+            guard exponentLeadingZeros || exponentCount == 1 || exponentLeading != 0 else {
                 throw .leadingZero
             }
-            guard exponentDigits.count <= 6 else {
+            guard exponentCount <= 6 else {
                 throw .exponentOutOfRange
             }
-            exponent = exponentDigits.reduce(0) { $0 * 10 + Int($1) }
-            if exponentNegative {
-                exponent = -exponent
-            }
+            point += exponentNegative ? -exponent : exponent
         }
-        guard index == characters.count else {
-            throw .unexpected(characters[index])
+        guard index == bytes.endIndex else {
+            throw .unexpected(text[index])
         }
-        return (negative, integer + fraction, integer.count + exponent)
+        return (negative, digits, point)
     }
 }
 
