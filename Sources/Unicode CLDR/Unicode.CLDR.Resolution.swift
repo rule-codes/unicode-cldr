@@ -112,4 +112,35 @@ extension Unicode.CLDR.Resolution {
         }
         return Unicode.CLDR.List.Pattern(start: "{0}, {1}", middle: "{0}, {1}", end: "{0}, {1}", two: "{0}, {1}")
     }
+
+    func unit(_ unit: Unicode.CLDR.Unit.Duration, _ width: Unicode.CLDR.Unit.Width) -> Unicode.CLDR.Unit.Pattern {
+        let offset: Int =
+            switch unit {
+            case .century: 0
+            case .decade: 1
+            case .year: 2
+            case .quarter: 3
+            case .month: 4
+            case .week: 5
+            case .day: 6
+            case .hour: 7
+            case .minute: 8
+            case .second: 9
+            case .millisecond: 10
+            case .microsecond: 11
+            case .nanosecond: 12
+            }
+        let base: Int =
+            switch width {
+            case .long: 0
+            case .short: 13
+            case .narrow: 26
+            }
+        for identifier in chain {
+            if let indices = Unicode.CLDR.Unit.Pattern.table(identifier) {
+                return Unicode.CLDR.Unit.Pattern.patterns[indices[base + offset]]
+            }
+        }
+        return Unicode.CLDR.Unit.Pattern(zero: nil, one: nil, two: nil, few: nil, many: nil, other: "{0}")
+    }
 }
