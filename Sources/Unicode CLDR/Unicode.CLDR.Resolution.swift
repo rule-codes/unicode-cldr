@@ -91,4 +91,25 @@ extension Unicode.CLDR.Resolution {
         }
         return Unicode.CLDR.Plural.Rules([])
     }
+
+    func list(_ kind: Unicode.CLDR.List.Kind, _ width: Unicode.CLDR.List.Width) -> Unicode.CLDR.List.Pattern {
+        let base: Int =
+            switch kind {
+            case .standard: 0
+            case .or: 3
+            case .unit: 6
+            }
+        let offset: Int =
+            switch width {
+            case .wide: 0
+            case .short: 1
+            case .narrow: 2
+            }
+        for identifier in chain {
+            if let indices = Unicode.CLDR.List.Pattern.table(identifier) {
+                return Unicode.CLDR.List.Pattern.patterns[indices[base + offset]]
+            }
+        }
+        return Unicode.CLDR.List.Pattern(start: "{0}, {1}", middle: "{0}, {1}", end: "{0}, {1}", two: "{0}, {1}")
+    }
 }

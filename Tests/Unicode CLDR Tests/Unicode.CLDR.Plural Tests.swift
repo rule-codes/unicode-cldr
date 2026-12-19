@@ -79,6 +79,101 @@ extension `Unicode.CLDR.Plural Tests`.Test.Unit {
     }
 }
 
+extension `Unicode.CLDR.Plural Tests` {
+
+    static func matches<Cardinal, Ordinal>(_ language: Unicode.CLDR.Plural.Language<Cardinal, Ordinal>) -> Bool {
+        Set(Cardinal.allCases.map(\.category)) == Set(language.rules(.cardinal).categories)
+            && Set(Ordinal.allCases.map(\.category)) == Set(language.rules(.ordinal).categories)
+    }
+}
+
+extension `Unicode.CLDR.Plural Tests`.Test.Unit {
+
+    @Test
+    func `each language's types hold exactly the categories of its rules`() {
+        for language in `Unicode.CLDR.Plural Tests`.languages {
+            #expect(language.matches, "\(language.identifier)")
+        }
+        #expect(`Unicode.CLDR.Plural Tests`.languages.count == 225)
+    }
+
+    @Test
+    func `a language's type agrees with the six-category call`() throws {
+        for count in 0...1_000 {
+            #expect(Unicode.CLDR.Plural.pl.cardinal(count).category == Unicode.CLDR.plural(count, in: .pl))
+            #expect(Unicode.CLDR.Plural.en.ordinal(count).category == Unicode.CLDR.plural(count, .ordinal, in: .en))
+        }
+    }
+
+    @Test
+    func `Dutch has one and other`() throws {
+        func text(_ count: Int) -> String {
+            switch Unicode.CLDR.Plural.nl.cardinal(count) {
+            case .one: "\(count) bestand"
+            case .other: "\(count) bestanden"
+            }
+        }
+        #expect(text(0) == "0 bestanden")
+        #expect(text(1) == "1 bestand")
+        #expect(text(2) == "2 bestanden")
+        #expect(Unicode.CLDR.Plural.nl.cardinal(try Unicode.CLDR.Number.Decimal("1.0")) == .other)
+        #expect(Unicode.CLDR.Plural.OneOther.allCases == [.one, .other])
+        #expect(Unicode.CLDR.Plural.nl.ordinal(1) == Unicode.CLDR.Plural.Other.other)
+    }
+
+    @Test
+    func `English ordinals have one, two, few and other`() {
+        func suffix(_ count: Int) -> String {
+            switch Unicode.CLDR.Plural.en.ordinal(count) {
+            case .one: "st"
+            case .two: "nd"
+            case .few: "rd"
+            case .other: "th"
+            }
+        }
+        #expect(
+            [1, 2, 3, 4, 11, 12, 13, 21, 22, 23, 101].map { "\($0)\(suffix($0))" } == [
+                "1st", "2nd", "3rd", "4th", "11th", "12th", "13th", "21st", "22nd", "23rd", "101st",
+            ]
+        )
+        #expect(Unicode.CLDR.Plural.en.cardinal(1) == .one)
+        #expect(Unicode.CLDR.Plural.en.cardinal(2) == .other)
+    }
+
+    @Test
+    func `Polish and Russian have one, few, many and other`() throws {
+        func polish(_ count: Int) -> String {
+            switch Unicode.CLDR.Plural.pl.cardinal(count) {
+            case .one: "plik"
+            case .few: "pliki"
+            case .many: "plików"
+            case .other: "pliku"
+            }
+        }
+        #expect([1, 2, 5, 12, 22, 25].map(polish) == ["plik", "pliki", "plików", "plików", "pliki", "plików"])
+        #expect(polish(0) == "plików")
+        #expect(Unicode.CLDR.Plural.pl.cardinal(try Unicode.CLDR.Number.Decimal("1.5")) == .other)
+        func russian(_ count: Int) -> String {
+            switch Unicode.CLDR.Plural.ru.cardinal(count) {
+            case .one: "файл"
+            case .few: "файла"
+            case .many: "файлов"
+            case .other: "файла"
+            }
+        }
+        #expect([1, 2, 5, 11, 21, 22, 25, 111].map(russian) == ["файл", "файла", "файлов", "файлов", "файл", "файла", "файлов", "файлов"])
+        #expect(Unicode.CLDR.Plural.ru.cardinal(try Unicode.CLDR.Number.Decimal("1.5")) == .other)
+    }
+
+    @Test
+    func `Arabic has all six categories`() {
+        let categories: [Unicode.CLDR.Plural.ZeroOneTwoFewManyOther] = [0, 1, 2, 3, 11, 100].map(Unicode.CLDR.Plural.ar.cardinal)
+        #expect(categories == [.zero, .one, .two, .few, .many, .other])
+        #expect(categories.map(\.category) == Unicode.CLDR.Plural.Category.allCases)
+        #expect(Unicode.CLDR.Plural.ar.ordinal(3) == .other)
+    }
+}
+
 extension `Unicode.CLDR.Plural Tests`.Test.`Edge Case` {
 
     @Test
@@ -107,5 +202,12 @@ extension `Unicode.CLDR.Plural Tests`.Test.`Edge Case` {
     func `integers beyond seventeen digits keep their low digits`() {
         #expect(Unicode.CLDR.plural(UInt64(1_000_000_000_000_000_001), in: .en) == .other)
         #expect(Unicode.CLDR.plural(UInt64(1_000_000_000_000_000_000), in: .fr) == .many)
+    }
+
+    @Test
+    func `a category outside a type's set is refused`() {
+        #expect(Unicode.CLDR.Plural.OneOther(.few) == nil)
+        #expect(Unicode.CLDR.Plural.OneOther(.one) == .one)
+        #expect(Unicode.CLDR.Plural.Other(.one) == nil)
     }
 }
