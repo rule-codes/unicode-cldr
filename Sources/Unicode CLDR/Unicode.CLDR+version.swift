@@ -1,6 +1,16 @@
 extension Unicode.CLDR {
 
-    // swift-linter:disable:next raw concept
-    // REASON: CLDR names a release by its tag, such as 49.0.0, which the README cites; no Institute version type exists for a data release's tag.
-    public static let version: String = "49.0.0"
+    public struct Release: Hashable, Sendable {
+        public let major: Int
+        public let minor: Int
+        public let patch: Int
+    }
+
+    public static let version = Release(major: 49, minor: 0, patch: 0)
+}
+
+extension Unicode.CLDR.Release: CustomStringConvertible {
+    public var description: String {
+        "\(major).\(minor).\(patch)"
+    }
 }

@@ -25,7 +25,7 @@ extension `Unicode.CLDR Tests`.Test.Unit {
 
     @Test
     func `the data is CLDR 49 at modern coverage`() {
-        #expect(Unicode.CLDR.version == "49.0.0")
+        #expect(Unicode.CLDR.version.description == "49.0.0")
         #expect(Unicode.CLDR.identifiers.count == 421)
         #expect(Unicode.CLDR.identifiers.contains("nl"))
         #expect(Unicode.CLDR.identifiers.contains("und"))
