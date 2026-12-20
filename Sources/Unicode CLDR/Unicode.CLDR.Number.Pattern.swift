@@ -118,7 +118,15 @@ extension Unicode.CLDR.Number.Pattern {
                 pieces.append(.plusSign)
                 index += 1
 
-            case "%", "‰", "¤", "*", "@", "E", "1", "2", "3", "4", "5", "6", "7", "8", "9":
+            case "¤":
+                flush()
+                guard index + 1 >= characters.count || characters[index + 1] != "¤" else {
+                    throw .unsupported(character)
+                }
+                pieces.append(.currency)
+                index += 1
+
+            case "%", "‰", "*", "@", "E", "1", "2", "3", "4", "5", "6", "7", "8", "9":
                 throw .unsupported(character)
 
             default:

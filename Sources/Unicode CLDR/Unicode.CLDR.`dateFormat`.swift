@@ -6,3 +6,10 @@ extension Unicode.CLDR {
         Resolution(tag).record.date(style)
     }
 }
+
+extension Unicode.CLDR {
+
+    public static func dateFormat(skeleton: Date.Skeleton, in tag: IETF.BCP.`47`.Tag) -> Date.Pattern? {
+        Resolution(tag).record.skeleton(skeleton)
+    }
+}

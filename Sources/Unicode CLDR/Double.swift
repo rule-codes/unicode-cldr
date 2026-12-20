@@ -19,7 +19,7 @@ extension Double {
             if isNaN {
                 return [.nan(data.symbols.nan)]
             }
-            return format.signed([.infinity(data.symbols.infinity)], negative: sign == .minus, zero: false, data)
+            return format.signed([.infinity(data.symbols.infinity)], negative: sign == .minus, zero: false, data, currency: nil)
         }
         return decimal.formattedParts(format, data)
     }

@@ -214,7 +214,7 @@ extension `Unicode.CLDR.Number Tests`.Test.`Edge Case` {
     @Test
     func `patterns outside the decimal subset are refused`() {
         #expect(throws: Unicode.CLDR.Number.Pattern.Error.unsupported("%")) { try Unicode.CLDR.Number.Pattern("#,##0%") }
-        #expect(throws: Unicode.CLDR.Number.Pattern.Error.unsupported("¤")) { try Unicode.CLDR.Number.Pattern("¤#,##0.00") }
+        #expect(throws: Unicode.CLDR.Number.Pattern.Error.unsupported("¤")) { try Unicode.CLDR.Number.Pattern("¤¤#,##0.00") }
         #expect(throws: Unicode.CLDR.Number.Pattern.Error.misplacedDigit) { try Unicode.CLDR.Number.Pattern("0#") }
         #expect(throws: Unicode.CLDR.Number.Pattern.Error.missingDigits) { try Unicode.CLDR.Number.Pattern("abc") }
         #expect(throws: Unicode.CLDR.Number.Pattern.Error.unterminatedQuote) { try Unicode.CLDR.Number.Pattern("'a#") }

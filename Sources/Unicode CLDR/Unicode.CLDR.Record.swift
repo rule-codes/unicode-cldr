@@ -12,6 +12,12 @@ extension Unicode.CLDR {
 
         let numbers: Int
 
+        let skeletons: Int
+
+        let intervals: Int
+
+        let currency: Int
+
         let direction: Unicode.CLDR.Direction
     }
 }
@@ -61,5 +67,42 @@ extension Unicode.CLDR.Record {
 
     var number: Unicode.CLDR.Number.Data {
         Self.numbers[numbers]
+    }
+}
+
+extension Unicode.CLDR.Record {
+
+    func skeleton(_ skeleton: Unicode.CLDR.Date.Skeleton) -> Unicode.CLDR.Date.Pattern? {
+        Self.entries(Self.skeletons[skeletons])[skeleton.text].flatMap { try? Unicode.CLDR.Date.Pattern($0) }
+    }
+
+    func interval(_ skeleton: Unicode.CLDR.Date.Skeleton, difference: Unicode.CLDR.Date.Skeleton.Difference) -> Unicode.CLDR.Date.Pattern? {
+        Self.entries(Self.intervals[intervals])[skeleton.text + "/" + difference.rawValue].flatMap { try? Unicode.CLDR.Date.Pattern($0) }
+    }
+
+    var intervalFallback: String {
+        Self.entries(Self.intervals[intervals])["~"] ?? "{0} – {1}"
+    }
+
+    var currencyData: Unicode.CLDR.Currency.Data {
+        let lines = Self.currencies[currency].split(separator: "\n", omittingEmptySubsequences: false)
+        var symbols: [String: String] = [:]
+        for line in lines.dropFirst() {
+            if let equals = line.firstIndex(of: "=") {
+                symbols[String(line[..<equals])] = String(line[line.index(after: equals)...])
+            }
+        }
+        let pattern = (try? Unicode.CLDR.Number.Pattern(lines.first ?? "")) ?? number.pattern
+        return Unicode.CLDR.Currency.Data(pattern: pattern, symbols: symbols)
+    }
+
+    static func entries(_ encoded: String) -> [String: String] {
+        var result: [String: String] = [:]
+        for line in encoded.split(separator: "\n") {
+            if let equals = line.firstIndex(of: "=") {
+                result[String(line[..<equals])] = String(line[line.index(after: equals)...])
+            }
+        }
+        return result
     }
 }

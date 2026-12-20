@@ -17,6 +17,7 @@ let package = Package(
     dependencies: [
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-bcp-47", branch: "main"),
+        .package(url: "https://github.com/rule-codes/iso-4217", branch: "main"),
         .package(url: "https://github.com/rule-codes/iso-8601", branch: "main"),
     ],
     targets: [
@@ -25,13 +26,16 @@ let package = Package(
             dependencies: [
                 .product(name: "IETF BCP 47", package: "ietf-bcp-47"),
                 .product(name: "Cardinal", package: "cardinal"),
+                .product(name: "ISO 4217", package: "iso-4217"),
                 .product(name: "ISO 8601", package: "iso-8601"),
             ]
         ),
         .testTarget(
             name: "Unicode CLDR Tests",
             dependencies: [
-                .target(name: "Unicode CLDR")
+                .target(name: "Unicode CLDR"),
+                .product(name: "ISO 4217", package: "iso-4217"),
+                .product(name: "ISO 8601", package: "iso-8601"),
             ]
         ),
     ],

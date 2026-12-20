@@ -36,7 +36,7 @@ extension Unicode.CLDR.Number.Format {
         return result.trimmed(toFractionDigits: 0)
     }
 
-    func parts(_ decimal: Unicode.CLDR.Number.Decimal, _ data: Unicode.CLDR.Number.Data) -> [Unicode.CLDR.Number.Part] {
+    func parts(_ decimal: Unicode.CLDR.Number.Decimal, _ data: Unicode.CLDR.Number.Data, currency: String? = nil) -> [Unicode.CLDR.Number.Part] {
         let pattern = data.pattern
         var integer = decimal.integerDigits.map { Character(String($0)) }
         let minimumInteger = Int(clamping: minimumIntegerDigits ?? pattern.minimumIntegerDigits)
@@ -58,7 +58,7 @@ extension Unicode.CLDR.Number.Format {
             body.append(.decimal(data.symbols.decimal))
             body.append(.fraction(data.localized(fraction)))
         }
-        return signed(body, negative: decimal.isNegative, zero: decimal.isZero, data)
+        return signed(body, negative: decimal.isNegative, zero: decimal.isZero, data, currency: currency)
     }
 
     func groups(_ integer: String, _ data: Unicode.CLDR.Number.Data) -> [String] {
@@ -88,7 +88,7 @@ extension Unicode.CLDR.Number.Format {
         return groups
     }
 
-    func signed(_ body: [Unicode.CLDR.Number.Part], negative: Bool, zero: Bool, _ data: Unicode.CLDR.Number.Data) -> [Unicode.CLDR.Number.Part] {
+    func signed(_ body: [Unicode.CLDR.Number.Part], negative: Bool, zero: Bool, _ data: Unicode.CLDR.Number.Data, currency: String?) -> [Unicode.CLDR.Number.Part] {
         let pattern = data.pattern
         let shown: Unicode.CLDR.Number.Pattern.Affix? =
             switch sign {
@@ -115,19 +115,64 @@ extension Unicode.CLDR.Number.Format {
                 }
                 ?? Unicode.CLDR.Number.Pattern.Affixes(prefix: [.plusSign] + pattern.positive.prefix, suffix: pattern.positive.suffix)
 
-        case .text, .none:
+        case .text, .currency, .none:
             affixes = pattern.positive
         }
-        return render(affixes.prefix, data) + body + render(affixes.suffix, data)
+        return spaced(render(affixes.prefix, data, currency) + body + render(affixes.suffix, data, currency))
     }
 
-    func render(_ pieces: [Unicode.CLDR.Number.Pattern.Affix], _ data: Unicode.CLDR.Number.Data) -> [Unicode.CLDR.Number.Part] {
+    func render(_ pieces: [Unicode.CLDR.Number.Pattern.Affix], _ data: Unicode.CLDR.Number.Data, _ currency: String?) -> [Unicode.CLDR.Number.Part] {
         pieces.map { piece in
             switch piece {
             case .text(let text): .literal(text)
             case .minusSign: .minusSign(data.symbols.minusSign)
             case .plusSign: .plusSign(data.symbols.plusSign)
+            case .currency: .currency(currency ?? "¤")
             }
+        }
+    }
+
+    func spaced(_ parts: [Unicode.CLDR.Number.Part]) -> [Unicode.CLDR.Number.Part] {
+        var result: [Unicode.CLDR.Number.Part] = []
+        for (index, part) in parts.enumerated() {
+            if case .currency(let symbol) = part {
+                let before = index > 0 && parts[index - 1].isDigits
+                let after = index + 1 < parts.count && parts[index + 1].isDigits
+                if before, let last = symbol.last, last.isSpacedFromDigits {
+                    result.append(.literal("\u{A0}"))
+                }
+                result.append(part)
+                if after, let first = symbol.first, first.isSpacedFromDigits {
+                    result.append(.literal("\u{A0}"))
+                }
+            } else {
+                result.append(part)
+            }
+        }
+        return result
+    }
+}
+
+extension Unicode.CLDR.Number.Part {
+
+    var isDigits: Bool {
+        if case .integer = self {
+            true
+        } else {
+            false
+        }
+    }
+}
+
+extension Character {
+
+    var isSpacedFromDigits: Bool {
+        switch unicodeScalars.first?.properties.generalCategory {
+        case .mathSymbol, .currencySymbol, .modifierSymbol, .otherSymbol, .spaceSeparator, .lineSeparator, .paragraphSeparator:
+            false
+
+        default:
+            true
         }
     }
 }
