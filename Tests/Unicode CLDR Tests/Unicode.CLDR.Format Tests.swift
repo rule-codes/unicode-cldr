@@ -6,56 +6,54 @@ import Unicode_CLDR
 enum `Unicode.CLDR.Format Tests` {}
 
 extension `Unicode.CLDR.Format Tests` {
-    @Suite struct Test {
-        @Suite struct Interval {}
-        @Suite struct Skeleton {}
-        @Suite struct Currency {}
-    }
+    @Suite struct Interval {}
+    @Suite struct Skeleton {}
+    @Suite struct Currency {}
 }
 
-extension `Unicode.CLDR.Format Tests`.Test {
+extension `Unicode.CLDR.Format Tests` {
 
     static func date(_ year: Int, _ month: Int, _ day: Int) throws -> ISO.`8601`.CalendarDate {
         try ISO.`8601`.CalendarDate(year: year, month: month, day: day)
     }
 }
 
-extension `Unicode.CLDR.Format Tests`.Test.Interval {
+extension `Unicode.CLDR.Format Tests`.Interval {
 
     @Test
     func `an interval within a month, a year and across years follows CLDR in Dutch`() throws {
         let nl = IETF.BCP.`47`.Tag.nl
-        let within = try `Unicode.CLDR.Format Tests`.Test.date(2027, 5, 3).formatted(through: `Unicode.CLDR.Format Tests`.Test.date(2027, 5, 9), skeleton: .yMMMd, in: nl)
+        let within = try `Unicode.CLDR.Format Tests`.date(2027, 5, 3).formatted(through: `Unicode.CLDR.Format Tests`.date(2027, 5, 9), skeleton: .yMMMd, in: nl)
         #expect(within == "3–9 mei 2027")
-        let months = try `Unicode.CLDR.Format Tests`.Test.date(2027, 4, 30).formatted(through: `Unicode.CLDR.Format Tests`.Test.date(2027, 5, 9), skeleton: .yMMMd, in: nl)
+        let months = try `Unicode.CLDR.Format Tests`.date(2027, 4, 30).formatted(through: `Unicode.CLDR.Format Tests`.date(2027, 5, 9), skeleton: .yMMMd, in: nl)
         #expect(months == "30 apr\u{2009}–\u{2009}9 mei 2027")
-        let years = try `Unicode.CLDR.Format Tests`.Test.date(2027, 12, 28).formatted(through: `Unicode.CLDR.Format Tests`.Test.date(2028, 1, 3), skeleton: .yMMMd, in: nl)
+        let years = try `Unicode.CLDR.Format Tests`.date(2027, 12, 28).formatted(through: `Unicode.CLDR.Format Tests`.date(2028, 1, 3), skeleton: .yMMMd, in: nl)
         #expect(years == "28 dec 2027\u{2009}–\u{2009}3 jan 2028")
     }
 
     @Test
     func `an interval follows CLDR in English`() throws {
         let en = IETF.BCP.`47`.Tag.en
-        let within = try `Unicode.CLDR.Format Tests`.Test.date(2027, 5, 3).formatted(through: `Unicode.CLDR.Format Tests`.Test.date(2027, 5, 9), skeleton: .yMMMd, in: en)
+        let within = try `Unicode.CLDR.Format Tests`.date(2027, 5, 3).formatted(through: `Unicode.CLDR.Format Tests`.date(2027, 5, 9), skeleton: .yMMMd, in: en)
         #expect(within == "May 3\u{2009}–\u{2009}9, 2027")
-        let months = try `Unicode.CLDR.Format Tests`.Test.date(2027, 4, 30).formatted(through: `Unicode.CLDR.Format Tests`.Test.date(2027, 5, 9), skeleton: .yMMMd, in: en)
+        let months = try `Unicode.CLDR.Format Tests`.date(2027, 4, 30).formatted(through: `Unicode.CLDR.Format Tests`.date(2027, 5, 9), skeleton: .yMMMd, in: en)
         #expect(months == "Apr 30\u{2009}–\u{2009}May 9, 2027")
-        let years = try `Unicode.CLDR.Format Tests`.Test.date(2027, 12, 28).formatted(through: `Unicode.CLDR.Format Tests`.Test.date(2028, 1, 3), skeleton: .yMMMd, in: en)
+        let years = try `Unicode.CLDR.Format Tests`.date(2027, 12, 28).formatted(through: `Unicode.CLDR.Format Tests`.date(2028, 1, 3), skeleton: .yMMMd, in: en)
         #expect(years == "Dec 28, 2027\u{2009}–\u{2009}Jan 3, 2028")
     }
 
     @Test
     func `two equal dates give one date`() throws {
-        let date = try `Unicode.CLDR.Format Tests`.Test.date(2027, 5, 3)
+        let date = try `Unicode.CLDR.Format Tests`.date(2027, 5, 3)
         #expect(date.formatted(through: date, skeleton: .yMMMd, in: .nl) == "3 mei 2027")
     }
 }
 
-extension `Unicode.CLDR.Format Tests`.Test.Skeleton {
+extension `Unicode.CLDR.Format Tests`.Skeleton {
 
     @Test
     func `a skeleton takes the locale's pattern`() throws {
-        let date = try `Unicode.CLDR.Format Tests`.Test.date(2027, 5, 3)
+        let date = try `Unicode.CLDR.Format Tests`.date(2027, 5, 3)
         #expect(date.formatted(skeleton: .yMMMM, in: .nl) == "mei 2027")
         #expect(date.formatted(skeleton: .yMMMM, in: .en) == "May 2027")
         #expect(date.formatted(skeleton: .yMMMMd, in: .nl) == "3 mei 2027")
@@ -65,11 +63,11 @@ extension `Unicode.CLDR.Format Tests`.Test.Skeleton {
 
     @Test
     func `a skeleton the locale does not hold gives nothing`() throws {
-        #expect(try `Unicode.CLDR.Format Tests`.Test.date(2027, 5, 3).formatted(skeleton: "yyyyQQQ", in: .nl) == nil)
+        #expect(try `Unicode.CLDR.Format Tests`.date(2027, 5, 3).formatted(skeleton: "yyyyQQQ", in: .nl) == nil)
     }
 }
 
-extension `Unicode.CLDR.Format Tests`.Test.Currency {
+extension `Unicode.CLDR.Format Tests`.Currency {
 
     @Test
     func `an amount takes the locale's currency pattern and symbol`() throws {
