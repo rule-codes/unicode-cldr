@@ -25,7 +25,7 @@ extension Unicode.CLDR.Number.Decimal {
             pattern: data.pattern,
             minimumGroupingDigits: number.minimumGroupingDigits
         )
-        return format.parts(format.rounded(self, data.pattern), localized, currency: data.symbols[currency.value] ?? currency.value)
+        return format.parts(format.rounded(self, data.pattern), localized, symbol: data.symbols[currency.value] ?? currency.value)
     }
 }
 

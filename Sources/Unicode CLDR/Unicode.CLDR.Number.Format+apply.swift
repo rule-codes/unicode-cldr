@@ -36,7 +36,7 @@ extension Unicode.CLDR.Number.Format {
         return result.trimmed(toFractionDigits: 0)
     }
 
-    func parts(_ decimal: Unicode.CLDR.Number.Decimal, _ data: Unicode.CLDR.Number.Data, currency: String? = nil) -> [Unicode.CLDR.Number.Part] {
+    func parts(_ decimal: Unicode.CLDR.Number.Decimal, _ data: Unicode.CLDR.Number.Data, symbol: String? = nil) -> [Unicode.CLDR.Number.Part] {
         let pattern = data.pattern
         var integer = decimal.integerDigits.map { Character(String($0)) }
         let minimumInteger = Int(clamping: minimumIntegerDigits ?? pattern.minimumIntegerDigits)
@@ -58,7 +58,7 @@ extension Unicode.CLDR.Number.Format {
             body.append(.decimal(data.symbols.decimal))
             body.append(.fraction(data.localized(fraction)))
         }
-        return signed(body, negative: decimal.isNegative, zero: decimal.isZero, data, currency: currency)
+        return signed(body, negative: decimal.isNegative, zero: decimal.isZero, data, symbol: symbol)
     }
 
     func groups(_ integer: String, _ data: Unicode.CLDR.Number.Data) -> [String] {
@@ -88,7 +88,7 @@ extension Unicode.CLDR.Number.Format {
         return groups
     }
 
-    func signed(_ body: [Unicode.CLDR.Number.Part], negative: Bool, zero: Bool, _ data: Unicode.CLDR.Number.Data, currency: String?) -> [Unicode.CLDR.Number.Part] {
+    func signed(_ body: [Unicode.CLDR.Number.Part], negative: Bool, zero: Bool, _ data: Unicode.CLDR.Number.Data, symbol: String?) -> [Unicode.CLDR.Number.Part] {
         let pattern = data.pattern
         let shown: Unicode.CLDR.Number.Pattern.Affix? =
             switch sign {
@@ -118,16 +118,16 @@ extension Unicode.CLDR.Number.Format {
         case .text, .currency, .none:
             affixes = pattern.positive
         }
-        return spaced(render(affixes.prefix, data, currency) + body + render(affixes.suffix, data, currency))
+        return spaced(render(affixes.prefix, data, symbol) + body + render(affixes.suffix, data, symbol))
     }
 
-    func render(_ pieces: [Unicode.CLDR.Number.Pattern.Affix], _ data: Unicode.CLDR.Number.Data, _ currency: String?) -> [Unicode.CLDR.Number.Part] {
+    func render(_ pieces: [Unicode.CLDR.Number.Pattern.Affix], _ data: Unicode.CLDR.Number.Data, _ symbol: String?) -> [Unicode.CLDR.Number.Part] {
         pieces.map { piece in
             switch piece {
             case .text(let text): .literal(text)
             case .minusSign: .minusSign(data.symbols.minusSign)
             case .plusSign: .plusSign(data.symbols.plusSign)
-            case .currency: .currency(currency ?? "¤")
+            case .currency: .currency(symbol ?? "¤")
             }
         }
     }
