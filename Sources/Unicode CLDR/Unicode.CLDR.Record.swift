@@ -73,11 +73,11 @@ extension Unicode.CLDR.Record {
 extension Unicode.CLDR.Record {
 
     func skeleton(_ skeleton: Unicode.CLDR.Date.Skeleton) -> Unicode.CLDR.Date.Pattern? {
-        Self.entries(Self.skeletons[skeletons])[skeleton.text].flatMap { try? Unicode.CLDR.Date.Pattern($0) }
+        Self.entries(Self.skeletons[skeletons])[skeleton.text].flatMap(Self.pattern)
     }
 
     func interval(_ skeleton: Unicode.CLDR.Date.Skeleton, difference: Unicode.CLDR.Date.Skeleton.Difference) -> Unicode.CLDR.Date.Pattern? {
-        Self.entries(Self.intervals[intervals])[skeleton.text + "/" + difference.rawValue].flatMap { try? Unicode.CLDR.Date.Pattern($0) }
+        Self.entries(Self.intervals[intervals])[skeleton.text + "/" + difference.rawValue].flatMap(Self.pattern)
     }
 
     var intervalFallback: String {
@@ -92,8 +92,21 @@ extension Unicode.CLDR.Record {
                 symbols[String(line[..<equals])] = String(line[line.index(after: equals)...])
             }
         }
-        let pattern = (try? Unicode.CLDR.Number.Pattern(lines.first ?? "")) ?? number.pattern
+        let pattern: Unicode.CLDR.Number.Pattern
+        do throws(Unicode.CLDR.Number.Pattern.Error) {
+            pattern = try Unicode.CLDR.Number.Pattern(lines.first ?? "")
+        } catch {
+            pattern = number.pattern
+        }
         return Unicode.CLDR.Currency.Data(pattern: pattern, symbols: symbols)
+    }
+
+    static func pattern(_ text: String) -> Unicode.CLDR.Date.Pattern? {
+        do throws(Unicode.CLDR.Date.Pattern.Error) {
+            return try Unicode.CLDR.Date.Pattern(text)
+        } catch {
+            return nil
+        }
     }
 
     static func entries(_ encoded: String) -> [String: String] {
