@@ -4,7 +4,7 @@ extension Unicode.CLDR {
 
     struct Resolution: Sendable {
 
-        let chain: [String]
+        let first: String
     }
 }
 
@@ -15,15 +15,12 @@ extension Unicode.CLDR.Resolution {
     }
 
     init(identifier: String) {
-        let subtags = identifier.split(separator: "-").map(String.init)
-        var language = "und"
-        if let first = subtags.first {
-            language = first.lowercased()
-        }
+        var rest = identifier[...]
+        var language = Self.subtag(&rest)?.lowercased() ?? "und"
         var script: String?
         var region: String?
-        var variants: [String] = []
-        for subtag in subtags.dropFirst() {
+        var variants = ""
+        while let subtag = Self.subtag(&rest) {
             if subtag.count == 1 {
                 break
             }
@@ -37,7 +34,8 @@ extension Unicode.CLDR.Resolution {
             {
                 region = subtag.uppercased()
             } else {
-                variants.append(subtag.lowercased())
+                variants += "-"
+                variants += subtag.lowercased()
             }
         }
         language = Self.alias(language) ?? language
@@ -48,14 +46,31 @@ extension Unicode.CLDR.Resolution {
         if script == Self.script(language) {
             script = nil
         }
-        var identifier = ([language] + [script, region].compactMap { $0 } + variants).joined(separator: "-")
-        var chain: [String] = []
-        while identifier != "und" {
-            chain.append(identifier)
-            identifier = Self.parent(identifier) ?? Self.truncated(identifier)
+        var first = language
+        if let script {
+            first += "-"
+            first += script
         }
-        chain.append("und")
-        self.chain = chain
+        if let region {
+            first += "-"
+            first += region
+        }
+        first += variants
+        self.first = first
+    }
+
+    var chain: UnfoldFirstSequence<String> {
+        sequence(first: first) { identifier in
+            identifier == "und" ? nil : Self.parent(identifier) ?? Self.truncated(identifier)
+        }
+    }
+
+    static func subtag(_ rest: inout Substring) -> Substring? {
+        rest = rest.drop { $0 == "-" }
+        guard !rest.isEmpty else { return nil }
+        let subtag = rest.prefix { $0 != "-" }
+        rest = rest[subtag.endIndex...]
+        return subtag
     }
 
     static func truncated(_ identifier: String) -> String {

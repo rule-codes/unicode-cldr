@@ -2,11 +2,11 @@ extension Unicode.CLDR {
 
     struct Record: Sendable {
 
-        let months: [Int]
+        let months: InlineArray<6, Int>
 
-        let days: [Int]
+        let days: InlineArray<8, Int>
 
-        let eras: [Int]
+        let eras: InlineArray<3, Int>
 
         let dates: Int
 
