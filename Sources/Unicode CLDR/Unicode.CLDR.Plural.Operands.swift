@@ -20,7 +20,7 @@ extension Unicode.CLDR.Plural {
 
 extension Unicode.CLDR.Plural.Operands {
 
-    static let cap: UInt = 100_000_000_000_000_000
+    static let cap: UInt = UInt(truncatingIfNeeded: UInt.bitWidth > 32 ? 100_000_000_000_000_000 as UInt64 : 100_000_000)
 
     public init(_ decimal: Unicode.CLDR.Number.Decimal, exponent: Cardinal = .zero) {
         func number(_ digits: some Swift.Collection<UInt8>) -> Cardinal {
