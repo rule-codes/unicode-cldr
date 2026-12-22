@@ -1,29 +1,96 @@
 # unicode-cldr
 
-Use this package when you show a date, a number or a count to a person in their own language: `date.formatted(.long, in: .nl)` is "10 november 2026", `Unicode.CLDR.months(.wide, in: .nl)[.march]` is "maart", `Unicode.CLDR.plural(3, in: .nl)` is `.other` and `1234.5.formatted(.decimal, in: .nl)` is "1.234,5". A locale is a `BCP47.Tag`, such as `.nl` or `try BCP47.Tag("pt-BR")`. The data is generated from CLDR 49.0.0, the `cldr-49.0.0-json-full.zip` asset of the `49.0.0` release of `unicode-org/cldr-json`: for every locale whose effective coverage in `cldr-core/coverageLevels.json` is `modern`, the Gregorian months, days, eras and date formats of `cldr-dates-full`, and the symbols, decimal pattern and minimum grouping digits of the default numbering system in `cldr-numbers-full`, with that system's digits from `numberingSystems.json`; plural rules and their samples from `plurals.json` and `ordinals.json`; the skeleton patterns (`availableFormats`) and interval formats (`intervalFormats`) of the calendar fields that Date.Pattern holds, and the standard currency pattern and currency symbols of `cldr-numbers-full`; the list patterns of `cldr-misc-full`; and the resolution tables from `aliases.json`, `likelySubtags.json` and `parentLocales.json`. Equal tables are stored once, the generated Swift is formatted with the Institute's swift-format configuration, and it sits under `Sources/Unicode CLDR/Generated`, with the plural samples under `Tests/Unicode CLDR Tests/Generated`.
+Use this package when you show a date, a number or a count to a person in their own language: date.formatted(.long, in: .nl) is "10 november 2026", Unicode.CLDR.months(.wide, in: .nl)[.march] is "maart", Unicode.CLDR.plural(3, in: .nl) is .other and 1234.5.formatted(.decimal, in: .nl) is "1.234,5".
 
-## Laws
+Class: standard.
 
-- `Unicode.CLDR.version` is `"49.0.0"`, and `Unicode.CLDR.identifiers` lists the 421 locales at CLDR's modern coverage level, root included.
-- A locale resolves along CLDR's inheritance chain. A deprecated or legacy language code is replaced (`iw` by `he`, `tl` by `fil`). A missing script is taken from the likely subtags of the language and region, and the language's default script is dropped, so `zh-TW` reads as `zh-Hant`, `sr-ME` as `sr-Latn-ME` and `nl-Latn-NL` as `nl`. Then each parent from `parentLocales.json` is tried, or the last subtag is removed, until a covered locale is found. Extensions and private use subtags are ignored.
-- A language outside modern coverage resolves to root and gets root's data: `Unicode.CLDR.months(.wide, in: fy)[.march]` is `"M03"`.
-- Every locale names twelve months and seven days in every width and in both the format and the stand-alone context, and its data equals the data of the locale it resolves to.
-- Dates use the Gregorian calendar only. A date pattern takes the era (`G`), year (`y`), month (`M`, `L`), day (`d`) and weekday (`E`, and `c` from three letters) fields of LDML; any other field, and a width the field doesn't have, is refused. Text between apostrophes is literal and two apostrophes are one.
-- A year before 1 is counted backwards in the era before it: year 0 is 1 BC.
-- `Unicode.CLDR.direction(in:)` is the locale's character order from `layout.json`: right to left for the 38 Arabic, Persian, Hebrew, Pashto, Sindhi, Urdu and Arabic-script Kazakh locales, left to right for all others and for root.
-- Dates and numbers are written in the digits of the locale's default numbering system, such as Bengali digits for `bn`.
-- Every generated date pattern, decimal pattern and plural rule equals the parse of the CLDR text it was generated from.
-- `.decimal` formats with the locale's standard decimal pattern: at most three fraction digits, rounded half to even, grouped by the pattern's primary and secondary sizes. A number is grouped only when its integer has at least the primary size plus the locale's minimum grouping digits, so Spanish writes `1234` and `12.345`.
-- A `Unicode.CLDR.Number.Format` can set the minimum integer digits, minimum and maximum fraction digits, or minimum and maximum significant digits; significant digits win when set, unless `priority` is `morePrecision` or `lessPrecision`, which take whichever of the two roundings keeps more or fewer digits. Its grouping is `auto`, `always`, `min2` or `never`, and its sign is `auto`, `always`, `exceptZero`, `negative` or `never`, as in MessageFormat's `:number`.
-- Rounding is half to even unless `rounding` names another of ECMA-402's modes: `ceil`, `floor`, `expand`, `trunc`, `halfCeil`, `halfFloor`, `halfExpand` and `halfTrunc`. An `increment` rounds fraction digits to its multiples at the last fraction digit, so 5 at two digits gives `1.25` for `1.23`; it does not apply to significant digits. With `trailingZeros` set to `stripIfInteger`, an integer result drops its fraction zeros.
-- `formattedParts` gives the formatted number as parts, each an integer group, group separator, decimal separator, fraction, minus or plus sign, affix literal, infinity or NaN, and their texts joined are the formatted string.
-- A `Double` is formatted from its shortest round-trip form, so `0.1` is `0.1`. Negative zero shows its sign, infinity is the locale's infinity symbol with the sign, and NaN is the locale's NaN symbol.
-- A decimal pattern accepts quoted text, `-` and `+` in its affixes, and a negative subpattern. Percent, per mille, currency, exponent, padding and significant digit patterns are refused.
-- `Unicode.CLDR.Number.Decimal` reads text by MessageFormat's number literal: an optional `-`, an integer without leading zeros, an optional fraction and an optional exponent. It keeps its trailing fraction zeros, so `1.0` and `1` differ.
-- `Unicode.CLDR.Number.Decimal.adding(_:)` adds exactly, with as many fraction digits as the longer of the two, and a zero sum is never negative.
-- Plural categories follow CLDR's rules, cardinal and ordinal. Every `@integer` and `@decimal` sample in CLDR selects its own category: 12,499 cardinal and 2,732 ordinal values.
-- Each set of plural categories that a CLDR language uses, cardinal or ordinal, is one enum with exactly those cases, such as `Unicode.CLDR.Plural.OneOther` and `Unicode.CLDR.Plural.OneFewManyOther`: 14 types. Each conforms to `Unicode.CLDR.Plural.Protocol`, and its `category` is the six-category value.
-- Each of the 225 languages of the plural rules is a static value, such as `Unicode.CLDR.Plural.nl` or ``Unicode.CLDR.Plural.`pt-PT` ``. Its `cardinal(_:)` and `ordinal(_:)` return that language's types, so `switch Unicode.CLDR.Plural.pl.cardinal(count)` has the cases `one`, `few`, `many` and `other` and no `default`. The type of each language holds exactly the categories of its rules. `Unicode.CLDR.plural(_:in:)` still gives the six-category value for any tag.
-- `Unicode.CLDR.list(["A", "B", "C"], in: .nl)` is "A, B en C". A list pattern is CLDR's `standard`, `or` or `unit` list in the `wide`, `short` or `narrow` width, from `listPatterns.json`. Two items take the pattern for two, three or more take the start, middle and end patterns, and an item is put in as it is. Contextual changes that CLDR leaves to code, such as Spanish `y` before `i`, are not made.
-- Plural operands follow TR35: `n` and `i` are the absolute integer part, `v` and `f` the visible fraction digits and their value, `w` and `t` the same without trailing zeros, and `c` (or `e`) the compact exponent, written `1.2c3`. An integer part beyond seventeen digits keeps its low seventeen digits and stays larger than any shorter number.
-- A plural rule is read in CLDR's present syntax, relations joined by `and` and `or` that compare with `=` or `!=` to values and ranges. The older `is`, `in` and `within` are refused.
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+
+## Install
+
+- `.package(url: "https://github.com/rule-codes/unicode-cldr", branch: "main")`
+- `.product(name: "Unicode CLDR", package: "unicode-cldr")`
+
+## Products
+
+- `Unicode CLDR` (library)
+
+## Platforms
+
+- macOS 27
+- iOS 27
+- tvOS 27
+- watchOS 27
+- visionOS 27
+
+## Interface
+
+### Unicode_CLDR
+
+- `Unicode.CLDR` (enum)
+- `Unicode.CLDR.Context` (enum)
+- `Unicode.CLDR.Currency` (enum)
+- `Unicode.CLDR.Date` (enum)
+- `Unicode.CLDR.Date.Pattern` (struct)
+- `Unicode.CLDR.Date.Pattern.Element` (enum)
+- `Unicode.CLDR.Date.Pattern.Error` (enum)
+- `Unicode.CLDR.Date.Pattern.Field` (enum)
+- `Unicode.CLDR.Date.Skeleton` (struct)
+- `Unicode.CLDR.Date.Style` (enum)
+- `Unicode.CLDR.Days` (struct)
+- `Unicode.CLDR.Days.Width` (enum)
+- `Unicode.CLDR.Direction` (enum)
+- `Unicode.CLDR.List` (enum)
+- `Unicode.CLDR.List.Kind` (enum)
+- `Unicode.CLDR.List.Pattern` (struct)
+- `Unicode.CLDR.List.Width` (enum)
+- `Unicode.CLDR.Month` (enum)
+- `Unicode.CLDR.Months` (struct)
+- `Unicode.CLDR.Months.Width` (enum)
+- `Unicode.CLDR.Number` (enum)
+- `Unicode.CLDR.Number.Decimal` (struct)
+- `Unicode.CLDR.Number.Decimal.Error` (enum)
+- `Unicode.CLDR.Number.Format` (struct)
+- `Unicode.CLDR.Number.Format.Grouping` (enum)
+- `Unicode.CLDR.Number.Format.Priority` (enum)
+- `Unicode.CLDR.Number.Format.Rounding` (enum)
+- `Unicode.CLDR.Number.Format.Sign` (enum)
+- `Unicode.CLDR.Number.Format.TrailingZeros` (enum)
+- `Unicode.CLDR.Number.Part` (enum)
+- `Unicode.CLDR.Number.Pattern` (struct)
+- `Unicode.CLDR.Number.Pattern.Affix` (enum)
+- `Unicode.CLDR.Number.Pattern.Affixes` (struct)
+- `Unicode.CLDR.Number.Pattern.Error` (enum)
+- `Unicode.CLDR.Number.Pattern.Grouping` (struct)
+- `Unicode.CLDR.Number.Symbols` (struct)
+- `Unicode.CLDR.Plural` (enum)
+- `Unicode.CLDR.Plural.Category` (enum)
+- `Unicode.CLDR.Plural.FewOther` (enum)
+- `Unicode.CLDR.Plural.Kind` (enum)
+- `Unicode.CLDR.Plural.Language` (struct)
+- `Unicode.CLDR.Plural.ManyOther` (enum)
+- `Unicode.CLDR.Plural.OneFewManyOther` (enum)
+- `Unicode.CLDR.Plural.OneFewOther` (enum)
+- `Unicode.CLDR.Plural.OneManyOther` (enum)
+- `Unicode.CLDR.Plural.OneOther` (enum)
+- `Unicode.CLDR.Plural.OneTwoFewManyOther` (enum)
+- `Unicode.CLDR.Plural.OneTwoFewOther` (enum)
+- `Unicode.CLDR.Plural.OneTwoManyOther` (enum)
+- `Unicode.CLDR.Plural.OneTwoOther` (enum)
+- `Unicode.CLDR.Plural.Operand` (enum)
+- `Unicode.CLDR.Plural.Operands` (struct)
+- `Unicode.CLDR.Plural.Other` (enum)
+- `Unicode.CLDR.Plural.Protocol` (typealias)
+- `Unicode.CLDR.Plural.Relation` (struct)
+- `Unicode.CLDR.Plural.Relation.Comparison` (enum)
+- `Unicode.CLDR.Plural.Rule` (struct)
+- `Unicode.CLDR.Plural.Rule.Error` (enum)
+- `Unicode.CLDR.Plural.Rules` (struct)
+- `Unicode.CLDR.Plural.ZeroOneFewOther` (enum)
+- `Unicode.CLDR.Plural.ZeroOneOther` (enum)
+- `Unicode.CLDR.Plural.ZeroOneTwoFewManyOther` (enum)
+- `Unicode.CLDR.Release` (struct)
+- `Unicode.CLDR.Unit` (enum)
+- `Unicode.CLDR.Unit.Duration` (enum)
+- `Unicode.CLDR.Unit.Pattern` (struct)
+- `Unicode.CLDR.Unit.Width` (enum)
