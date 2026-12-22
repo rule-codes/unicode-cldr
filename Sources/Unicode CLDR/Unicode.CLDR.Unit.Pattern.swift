@@ -50,6 +50,10 @@ extension Unicode.CLDR.Unit.Pattern {
         for form in encoded.split(separator: "|", omittingEmptySubsequences: false) {
             forms[form[form.startIndex]] = String(form.dropFirst(2))
         }
-        self.init(zero: forms["z"], one: forms["o"], two: forms["t"], few: forms["f"], many: forms["m"], other: forms["x"] ?? "{0}")
+        var other = "{0}"
+        if let form = forms["x"] {
+            other = form
+        }
+        self.init(zero: forms["z"], one: forms["o"], two: forms["t"], few: forms["f"], many: forms["m"], other: other)
     }
 }

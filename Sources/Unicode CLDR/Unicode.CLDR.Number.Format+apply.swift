@@ -36,7 +36,7 @@ extension Unicode.CLDR.Number.Format {
         return result.trimmed(toFractionDigits: 0)
     }
 
-    func parts(_ decimal: Unicode.CLDR.Number.Decimal, _ data: Unicode.CLDR.Number.Data, symbol: String? = nil) -> [Unicode.CLDR.Number.Part] {
+    func parts(_ decimal: Unicode.CLDR.Number.Decimal, _ data: Unicode.CLDR.Number.Data, symbol: String = "¤") -> [Unicode.CLDR.Number.Part] {
         let pattern = data.pattern
         var integer = decimal.integerDigits.map { Character(String($0)) }
         let minimumInteger = Int(clamping: minimumIntegerDigits ?? pattern.minimumIntegerDigits)
@@ -88,7 +88,7 @@ extension Unicode.CLDR.Number.Format {
         return groups
     }
 
-    func signed(_ body: [Unicode.CLDR.Number.Part], negative: Bool, zero: Bool, _ data: Unicode.CLDR.Number.Data, symbol: String?) -> [Unicode.CLDR.Number.Part] {
+    func signed(_ body: [Unicode.CLDR.Number.Part], negative: Bool, zero: Bool, _ data: Unicode.CLDR.Number.Data, symbol: String) -> [Unicode.CLDR.Number.Part] {
         let pattern = data.pattern
         let shown: Unicode.CLDR.Number.Pattern.Affix? =
             switch sign {
@@ -106,12 +106,10 @@ extension Unicode.CLDR.Number.Format {
                 ?? Unicode.CLDR.Number.Pattern.Affixes(prefix: [.minusSign] + pattern.positive.prefix, suffix: pattern.positive.suffix)
 
         case .plusSign:
+            let plus: (Unicode.CLDR.Number.Pattern.Affix) -> Unicode.CLDR.Number.Pattern.Affix = { $0 == .minusSign ? .plusSign : $0 }
             affixes =
                 pattern.negative.map {
-                    Unicode.CLDR.Number.Pattern.Affixes(
-                        prefix: $0.prefix.map { $0 == .minusSign ? .plusSign : $0 },
-                        suffix: $0.suffix.map { $0 == .minusSign ? .plusSign : $0 }
-                    )
+                    Unicode.CLDR.Number.Pattern.Affixes(prefix: $0.prefix.map(plus), suffix: $0.suffix.map(plus))
                 }
                 ?? Unicode.CLDR.Number.Pattern.Affixes(prefix: [.plusSign] + pattern.positive.prefix, suffix: pattern.positive.suffix)
 
@@ -121,13 +119,13 @@ extension Unicode.CLDR.Number.Format {
         return spaced(render(affixes.prefix, data, symbol) + body + render(affixes.suffix, data, symbol))
     }
 
-    func render(_ pieces: [Unicode.CLDR.Number.Pattern.Affix], _ data: Unicode.CLDR.Number.Data, _ symbol: String?) -> [Unicode.CLDR.Number.Part] {
+    func render(_ pieces: [Unicode.CLDR.Number.Pattern.Affix], _ data: Unicode.CLDR.Number.Data, _ symbol: String) -> [Unicode.CLDR.Number.Part] {
         pieces.map { piece in
             switch piece {
             case .text(let text): .literal(text)
             case .minusSign: .minusSign(data.symbols.minusSign)
             case .plusSign: .plusSign(data.symbols.plusSign)
-            case .currency: .currency(symbol ?? "¤")
+            case .currency: .currency(symbol)
             }
         }
     }

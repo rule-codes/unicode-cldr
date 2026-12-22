@@ -1,3 +1,4 @@
+import ISO_4217
 import Testing
 import Unicode_CLDR
 
@@ -32,6 +33,38 @@ extension `Unicode.CLDR.Number Tests`.Test.Unit {
         #expect(1234.formatted(Unicode.CLDR.Number.Format(grouping: .always), in: .es) == "1.234")
         #expect(1234.formatted(Unicode.CLDR.Number.Format(grouping: .min2), in: .nl) == "1234")
         #expect(1234.formatted(Unicode.CLDR.Number.Format(grouping: .never), in: .nl) == "1234")
+    }
+
+    @Test
+    func `a format rounds a decimal to the locale's pattern`() throws {
+        let decimal = try Unicode.CLDR.Number.Decimal("1.0015")
+        #expect(decimal.rounded(.decimal, in: .en) == (try Unicode.CLDR.Number.Decimal("1.002")))
+    }
+
+    @Test
+    func `an exponent of several digits takes no leading zero`() throws {
+        #expect(try Unicode.CLDR.Number.Decimal("1e10").formatted(.decimal, in: .en) == "10,000,000,000")
+        #expect(throws: Unicode.CLDR.Number.Decimal.Error.leadingZero) {
+            try Unicode.CLDR.Number.Decimal("1e05")
+        }
+    }
+
+    @Test
+    func `a shown plus sign takes the place of the minus in a negative subpattern`() throws {
+        let franc = try ISO.`4217`.Code("CHF")
+        let amount = try Unicode.CLDR.Number.Decimal("5")
+        let tag = try IETF.BCP.`47`.Tag("de-CH")
+        let negative = try Unicode.CLDR.Number.Decimal("-5")
+        let always = Unicode.CLDR.Number.Format(sign: .always)
+        #expect(Unicode.CLDR.currencyPattern(in: tag).negative != nil)
+        #expect(amount.formatted(currency: franc, always, in: tag) == negative.formatted(currency: franc, in: tag).replacing("-", with: "+"))
+    }
+
+    @Test
+    func `a currency after the number is spaced from its digits`() throws {
+        let code = try ISO.`4217`.Code("EUR")
+        let text = try Unicode.CLDR.Number.Decimal("5").formatted(currency: code, in: .de)
+        #expect(text == "5,00\u{A0}€")
     }
 
     @Test

@@ -81,7 +81,10 @@ extension Unicode.CLDR.Record {
     }
 
     var intervalFallback: String {
-        Self.entries(Self.intervals[intervals])["~"] ?? "{0} – {1}"
+        guard let fallback = Self.entries(Self.intervals[intervals])["~"] else {
+            return "{0} – {1}"
+        }
+        return fallback
     }
 
     var currencyData: Unicode.CLDR.Currency.Data {
@@ -94,7 +97,7 @@ extension Unicode.CLDR.Record {
         }
         let pattern: Unicode.CLDR.Number.Pattern
         do throws(Unicode.CLDR.Number.Pattern.Error) {
-            pattern = try Unicode.CLDR.Number.Pattern(lines.first ?? "")
+            pattern = try Unicode.CLDR.Number.Pattern(lines[0])
         } catch {
             pattern = number.pattern
         }

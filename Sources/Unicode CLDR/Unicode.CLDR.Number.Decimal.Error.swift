@@ -7,3 +7,5 @@ extension Unicode.CLDR.Number.Decimal {
         case unexpected(Character)
     }
 }
+
+extension Unicode.CLDR.Number.Decimal.Error: Swift.Hashable {}

@@ -41,6 +41,21 @@ extension `Unicode.CLDR.Plural Tests`.Test.Unit {
     }
 
     @Test
+    func `a language takes a decimal's ordinal`() throws {
+        #expect(Unicode.CLDR.Plural.en.ordinal(try Unicode.CLDR.Number.Decimal("2")) == .two)
+    }
+
+    @Test
+    func `a rule that stops short names what it expected`() {
+        #expect(throws: Unicode.CLDR.Plural.Rule.Error.expectedComparison("")) {
+            try Unicode.CLDR.Plural.Rule(.one, parsing: "n")
+        }
+        #expect(throws: Unicode.CLDR.Plural.Rule.Error.expectedNumber("")) {
+            try Unicode.CLDR.Plural.Rule(.one, parsing: "n %")
+        }
+    }
+
+    @Test
     func `cardinals and ordinals differ`() throws {
         #expect(Unicode.CLDR.plural(1, in: .en) == .one)
         #expect(Unicode.CLDR.plural(2, in: .en) == .other)

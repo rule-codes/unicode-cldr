@@ -13,6 +13,13 @@ extension `Unicode.CLDR.Unit Tests` {
 extension `Unicode.CLDR.Unit Tests`.Test.Unit {
 
     @Test
+    func `a category without a form takes the other form`() {
+        let pattern = Unicode.CLDR.Unit.Pattern(zero: nil, one: "{0} day", two: nil, few: nil, many: nil, other: "{0} days")
+        #expect(pattern[.few] == "{0} days")
+        #expect(pattern[.one] == "{0} day")
+    }
+
+    @Test
     func `a count takes the unit's form of its plural category`() {
         #expect(Unicode.CLDR.unit(1, .year, in: .en) == "1 year")
         #expect(Unicode.CLDR.unit(2, .year, in: .en) == "2 years")

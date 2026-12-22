@@ -21,7 +21,7 @@ extension Unicode.CLDR.List.Pattern {
 
     static func substitute(_ template: String, _ first: String, _ second: String) -> String {
         var result = ""
-        var rest = template[...]
+        var rest = Substring(template)
         while let open = rest.firstIndex(of: "{") {
             result += rest[..<open]
             let placeholder = rest[open...].prefix(3)

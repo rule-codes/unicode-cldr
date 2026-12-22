@@ -9,3 +9,5 @@ extension Unicode.CLDR.Plural.Rule {
         case unexpected(String)
     }
 }
+
+extension Unicode.CLDR.Plural.Rule.Error: Swift.Hashable {}

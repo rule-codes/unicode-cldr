@@ -16,7 +16,10 @@ extension Unicode.CLDR.Resolution {
 
     init(identifier: String) {
         let subtags = identifier.split(separator: "-").map(String.init)
-        var language = subtags.first.map { $0.lowercased() } ?? "und"
+        var language = "und"
+        if let first = subtags.first {
+            language = first.lowercased()
+        }
         var script: String?
         var region: String?
         var variants: [String] = []
@@ -66,7 +69,10 @@ extension Unicode.CLDR.Resolution {
 extension Unicode.CLDR.Resolution {
 
     var identifier: String {
-        chain.first { Unicode.CLDR.Record.table($0) != nil } ?? "und"
+        for identifier in chain where Unicode.CLDR.Record.table(identifier) != nil {
+            return identifier
+        }
+        return "und"
     }
 
     var record: Unicode.CLDR.Record {

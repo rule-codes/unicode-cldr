@@ -43,6 +43,15 @@ extension `Unicode.CLDR.Format Tests`.Interval {
     }
 
     @Test
+    func `a skeleton without interval patterns joins both dates by the fallback`() throws {
+        let start = try `Unicode.CLDR.Format Tests`.date(2027, 5, 3)
+        let end = try `Unicode.CLDR.Format Tests`.date(2027, 5, 9)
+        let first = try #require(start.formatted(skeleton: "Ed", in: .en))
+        let last = try #require(end.formatted(skeleton: "Ed", in: .en))
+        #expect(start.formatted(through: end, skeleton: "Ed", in: .en) == "\(first)\u{2009}–\u{2009}\(last)")
+    }
+
+    @Test
     func `two equal dates give one date`() throws {
         let date = try `Unicode.CLDR.Format Tests`.date(2027, 5, 3)
         #expect(date.formatted(through: date, skeleton: .yMMMd, in: .nl) == "3 mei 2027")
@@ -68,6 +77,12 @@ extension `Unicode.CLDR.Format Tests`.Skeleton {
 }
 
 extension `Unicode.CLDR.Format Tests`.Currency {
+
+    @Test
+    func `a currency the locale names no symbol for shows its code`() throws {
+        let franc = try ISO.`4217`.Code("CHF")
+        #expect(Unicode.CLDR.currencySymbol(franc, in: .en) == "CHF")
+    }
 
     @Test
     func `an amount takes the locale's currency pattern and symbol`() throws {

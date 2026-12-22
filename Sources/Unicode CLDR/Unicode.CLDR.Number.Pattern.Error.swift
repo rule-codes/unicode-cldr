@@ -9,3 +9,5 @@ extension Unicode.CLDR.Number.Pattern {
         case misplacedGrouping
     }
 }
+
+extension Unicode.CLDR.Number.Pattern.Error: Swift.Hashable {}

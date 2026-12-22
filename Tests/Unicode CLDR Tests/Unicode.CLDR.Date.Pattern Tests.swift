@@ -13,6 +13,14 @@ extension `Unicode.CLDR.Date.Pattern Tests` {
 extension `Unicode.CLDR.Date.Pattern Tests`.Test.Unit {
 
     @Test
+    func `a pattern describes itself by its text and a field by its letter`() throws {
+        #expect(String(describing: try Unicode.CLDR.Date.Pattern("d MMMM y")) == "d MMMM y")
+        for field in Unicode.CLDR.Date.Pattern.Field.allCases {
+            #expect(Unicode.CLDR.Date.Pattern.Field(letter: field.letter) == field)
+        }
+    }
+
+    @Test
     func `every style formats a date in its locale`() throws {
         let date = try ISO.`8601`.CalendarDate(year: 2026, month: 11, day: 10)
         #expect(date.formatted(.full, in: .nl) == "dinsdag 10 november 2026")

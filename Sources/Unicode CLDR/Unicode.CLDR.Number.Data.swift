@@ -27,7 +27,10 @@ extension Unicode.CLDR.Number.Data {
     func localized(_ text: String) -> String {
         String(
             text.map { character in
-                character.asciiValue.map { Int($0) - 48 }.flatMap { (0...9).contains($0) ? digits[$0] : nil } ?? character
+                guard let value = character.wholeNumberValue, character.isASCII else {
+                    return character
+                }
+                return digits[value]
             }
         )
     }

@@ -5,3 +5,5 @@ extension Unicode.CLDR.Date.Pattern {
         case unsupportedField(Character, Int)
     }
 }
+
+extension Unicode.CLDR.Date.Pattern.Error: Swift.Hashable {}

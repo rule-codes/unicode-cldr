@@ -24,7 +24,10 @@ extension Unicode.CLDR.Plural.Language {
     }
 
     public func cardinal(_ operands: Unicode.CLDR.Plural.Operands) -> Cardinal {
-        Cardinal(cardinals.category(for: operands)) ?? .other
+        guard let form = Cardinal(cardinals.category(for: operands)) else {
+            return .other
+        }
+        return form
     }
 
     public func cardinal(_ value: some BinaryInteger) -> Cardinal {
@@ -36,7 +39,10 @@ extension Unicode.CLDR.Plural.Language {
     }
 
     public func ordinal(_ operands: Unicode.CLDR.Plural.Operands) -> Ordinal {
-        Ordinal(ordinals.category(for: operands)) ?? .other
+        guard let form = Ordinal(ordinals.category(for: operands)) else {
+            return .other
+        }
+        return form
     }
 
     public func ordinal(_ value: some BinaryInteger) -> Ordinal {
