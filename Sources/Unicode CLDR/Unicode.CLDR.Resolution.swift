@@ -15,7 +15,7 @@ extension Unicode.CLDR.Resolution {
     }
 
     init(identifier: String) {
-        var rest = identifier[...]
+        var rest = Substring(identifier)
         var language = Self.subtag(&rest)?.lowercased() ?? "und"
         var script: String?
         var region: String?
