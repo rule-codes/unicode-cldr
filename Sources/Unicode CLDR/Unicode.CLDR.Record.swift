@@ -24,6 +24,30 @@ extension Unicode.CLDR {
 
 extension Unicode.CLDR.Record {
 
+    init(row: Int) {
+        let start = row * 23
+        self.init(
+            months: InlineArray { Self.rows[start + $0] },
+            days: InlineArray { Self.rows[start + 6 + $0] },
+            eras: InlineArray { Self.rows[start + 14 + $0] },
+            dates: Self.rows[start + 17],
+            numbers: Self.rows[start + 18],
+            skeletons: Self.rows[start + 19],
+            intervals: Self.rows[start + 20],
+            currency: Self.rows[start + 21],
+            direction: Self.rows[start + 22] == 0 ? .leftToRight : .rightToLeft
+        )
+    }
+
+    static var root: Unicode.CLDR.Record { Unicode.CLDR.Record(row: 0) }
+
+    static func table(_ key: String) -> Unicode.CLDR.Record? {
+        row(key).map(Unicode.CLDR.Record.init(row:))
+    }
+}
+
+extension Unicode.CLDR.Record {
+
     func months(_ width: Unicode.CLDR.Months.Width, _ context: Unicode.CLDR.Context) -> Unicode.CLDR.Months {
         let offset: Int =
             switch width {

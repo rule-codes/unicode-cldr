@@ -84,7 +84,7 @@ extension Unicode.CLDR.Resolution {
 extension Unicode.CLDR.Resolution {
 
     var identifier: String {
-        for identifier in chain where Unicode.CLDR.Record.table(identifier) != nil {
+        for identifier in chain where Unicode.CLDR.Record.row(identifier) != nil {
             return identifier
         }
         return "und"
