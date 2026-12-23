@@ -1,6 +1,6 @@
-extension Unicode.CLDR.Date.Pattern {
+extension Unicode.CLDR.Date {
 
-    public enum Field: Sendable, Hashable, CaseIterable {
+    public enum Field: Unicode.CLDR.Field, CaseIterable {
         case era
         case year
         case month
@@ -11,7 +11,7 @@ extension Unicode.CLDR.Date.Pattern {
     }
 }
 
-extension Unicode.CLDR.Date.Pattern.Field {
+extension Unicode.CLDR.Date.Field {
 
     public init?(letter: Character) {
         switch letter {
@@ -38,14 +38,13 @@ extension Unicode.CLDR.Date.Pattern.Field {
         }
     }
 
-    public var widths: ClosedRange<Int> {
+    public func admits(width: Int) -> Bool {
         switch self {
-        case .era: 1...5
-        case .year: 1...Int.max
-        case .month, .standAloneMonth: 1...5
-        case .day: 1...2
-        case .weekday: 1...6
-        case .standAloneWeekday: 3...6
+        case .era, .month, .standAloneMonth: (1...5).contains(width)
+        case .year: width >= 1
+        case .day: (1...2).contains(width)
+        case .weekday: (1...6).contains(width)
+        case .standAloneWeekday: (3...6).contains(width)
         }
     }
 }

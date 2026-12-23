@@ -1,4 +1,4 @@
-extension Unicode.CLDR.Date.Pattern {
+extension Unicode.CLDR.Pattern {
 
     public enum Element: Sendable, Hashable {
         case literal(String)

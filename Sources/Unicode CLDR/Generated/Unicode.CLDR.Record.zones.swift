@@ -1,0 +1,33 @@
+extension Unicode.CLDR.Record {
+
+    static let zones: [String] = [
+        "+HH:mm;-HH:mm\nGMT{0}\nGMT+?\n{0} {1}",
+        "+HHmm;-HHmm\nጂ ኤም ቲ{0}\nጂ ኤም ቲ+\n{0} {1}",
+        "+HH:mm;-HH:mm\nغرينتش{0}\nغرينتش+?\n{0} {1}",
+        "+HH:mm;-HH:mm\nГринуич{0}\nГринуич+?\n{0} ч. {1}",
+        "+HH:mm;-HH:mm\nGMT {0}\nGMT+?\n{0} {1}",
+        "+HH:mm; -HH:mm\nGMT {0}\nGMT+?\n{0} {1}",
+        "+H:mm;-H:mm\nGMT{0}\nGMT+?\n{0} {1}",
+        "+HH:mm;-HH:mm\nGMT{0}\nGMT+?\n{0} ({1})",
+        "+HH.mm;-HH.mm\nGMT{0}\nGMT+?\n{0} {1}",
+        "+HH:mm;−HH:mm\nGMT {0}\nGMT+?\n{0} {1}",
+        "+HH:mm;–HH:mm\nGMT{0}\nGMT+?\n{0} ({1})",
+        "\u{200E}+HH:mm;\u{200E}−HH:mm\n{0} گرینویچ\nGMT+؟\n{0} ({1})",
+        "\u{200E}+HH:mm;\u{200E}−HH:mm\n{0} گرینویچ\nGMT+؟\n{0} {1}",
+        "+H.mm;-H.mm\nUTC{0}\nGMT+?\n{0} {1}",
+        "+HH:mm;−HH:mm\nUTC{0}\nGMT+?\n{0} {1}",
+        "+HH:mm;-HH:mm\nMAG{0}\nGMT+?\n{0} {1}",
+        "\u{200E}+HH:mm;-HH:mm\u{200E}\nGMT{0}\u{200E}\nGMT+?\n{0} {1}",
+        "+HH:mm; -HH:mm\nGMT{0}\nGMT+?\n{0} ({1})",
+        "+HH:mm;-HH:mm\nម៉ោង\u{200B}សកល {0}\nGMT+?\n{0} {1}",
+        "+HH:mm;−HH:mm\nGMT{0}\nGMT+?\n{0} {1}",
+        "+HH:mm;-HH:mm\n[GMT]{0}\nGMT+?\n{0} {1}",
+        "+HH:mm;-HH:mm\nGMT{0}\nGMT+?\n{1} {0}",
+        "+HH:mm;-HH:mm\n{0} GMT\nGMT+?\n{0} {1}",
+        "+HH:mm;-HH:mm\nGMT{0}\nGMT+؟\n{0} {1}",
+        "+HH.mm;-HH.mm\nග්\u{200D}රිමවේ{0}\nග්\u{200D}රිමවේ+?\n{0} {1}",
+        "+HH.mm;-HH.mm\nGMT {0}\nGMT +?\n{0} ({1})",
+        "+HH:mm;-HH:mm\nGMT{0}\nGMT+?\n{0}, {1}",
+        "+HH:mm;-HH:mm\nWAT{0}\nGMT+?\n{0} {1}",
+    ]
+}

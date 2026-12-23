@@ -1,4 +1,4 @@
-extension Unicode.CLDR.Date.Skeleton {
+extension Unicode.CLDR.Date {
 
     enum Difference: String {
         case year = "y"

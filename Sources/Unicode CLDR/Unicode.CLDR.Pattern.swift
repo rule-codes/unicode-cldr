@@ -1,6 +1,6 @@
-extension Unicode.CLDR.Date {
+extension Unicode.CLDR {
 
-    public struct Pattern: Sendable, Hashable {
+    public struct Pattern<Field: Unicode.CLDR.Field>: Sendable, Hashable {
 
         public let text: String
 
@@ -8,7 +8,7 @@ extension Unicode.CLDR.Date {
     }
 }
 
-extension Unicode.CLDR.Date.Pattern {
+extension Unicode.CLDR.Pattern {
 
     public init(_ text: some StringProtocol) throws(Error) {
         var elements: [Element] = []
@@ -57,7 +57,7 @@ extension Unicode.CLDR.Date.Pattern {
                 guard let field = Field(letter: character) else {
                     throw .unsupportedField(character, width)
                 }
-                guard field.widths.contains(width) else {
+                guard field.admits(width: width) else {
                     throw .unsupportedField(character, width)
                 }
                 flush()

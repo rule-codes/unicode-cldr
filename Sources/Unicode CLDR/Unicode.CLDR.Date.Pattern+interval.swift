@@ -32,7 +32,7 @@ extension Unicode.CLDR.Record {
         guard start != end else {
             return single.format(start, self)
         }
-        let difference: Unicode.CLDR.Date.Skeleton.Difference =
+        let difference: Unicode.CLDR.Date.Difference =
             start.year != end.year ? .year : start.month != end.month ? .month : .day
         if let halves = interval(skeleton, difference: difference)?.halves() {
             return halves.first.format(start, self) + halves.second.format(end, self)

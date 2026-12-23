@@ -1,4 +1,4 @@
-extension Unicode.CLDR.Date.Pattern {
+extension Unicode.CLDR.Pattern {
 
     public enum Error: Swift::Error, Sendable, Equatable {
         case unterminatedQuote
@@ -6,4 +6,4 @@ extension Unicode.CLDR.Date.Pattern {
     }
 }
 
-extension Unicode.CLDR.Date.Pattern.Error: Swift.Hashable {}
+extension Unicode.CLDR.Pattern.Error: Swift.Hashable {}

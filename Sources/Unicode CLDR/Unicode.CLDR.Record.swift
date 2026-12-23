@@ -19,13 +19,25 @@ extension Unicode.CLDR {
         let currency: Int
 
         let direction: Unicode.CLDR.Direction
+
+        let times: Int
+
+        let joints: Int
+
+        let clocks: Int
+
+        let periods: Int
+
+        let periodRules: Int
+
+        let zones: Int
     }
 }
 
 extension Unicode.CLDR.Record {
 
     init(row: Int) {
-        let start = row * 23
+        let start = row * 29
         self.init(
             months: InlineArray { Self.rows[start + $0] },
             days: InlineArray { Self.rows[start + 6 + $0] },
@@ -35,14 +47,14 @@ extension Unicode.CLDR.Record {
             skeletons: Self.rows[start + 19],
             intervals: Self.rows[start + 20],
             currency: Self.rows[start + 21],
-            direction: Self.rows[start + 22] == 0 ? .leftToRight : .rightToLeft
+            direction: Self.rows[start + 22] == 0 ? .leftToRight : .rightToLeft,
+            times: Self.rows[start + 23],
+            joints: Self.rows[start + 24],
+            clocks: Self.rows[start + 25],
+            periods: Self.rows[start + 26],
+            periodRules: Self.rows[start + 27],
+            zones: Self.rows[start + 28]
         )
-    }
-
-    static var root: Unicode.CLDR.Record { Unicode.CLDR.Record(row: 0) }
-
-    static func table(_ key: String) -> Unicode.CLDR.Record? {
-        row(key).map(Unicode.CLDR.Record.init(row:))
     }
 }
 
@@ -80,13 +92,7 @@ extension Unicode.CLDR.Record {
     }
 
     func date(_ style: Unicode.CLDR.Date.Style) -> Unicode.CLDR.Date.Pattern {
-        let patterns = Self.dates[dates]
-        return switch style {
-        case .full: patterns[0]
-        case .long: patterns[1]
-        case .medium: patterns[2]
-        case .short: patterns[3]
-        }
+        Self.dates[dates][style.row]
     }
 
     var number: Unicode.CLDR.Number.Data {
@@ -97,10 +103,19 @@ extension Unicode.CLDR.Record {
 extension Unicode.CLDR.Record {
 
     func skeleton(_ skeleton: Unicode.CLDR.Date.Skeleton) -> Unicode.CLDR.Date.Pattern? {
-        Self.entries(Self.skeletons[skeletons])[skeleton.text].flatMap(Self.pattern)
+        let entries = Self.entries(Self.skeletons[skeletons])
+        if let text = entries[skeleton.text] {
+            return Self.pattern(text)
+        }
+        guard skeleton == .MMMM, let month: Unicode.CLDR.Date.Pattern = entries["MMM"].flatMap(Self.pattern) else {
+            return nil
+        }
+        return Unicode.CLDR.Pattern(
+            elements: month.elements.map { if case .field(let field, 3) = $0 { .field(field, 4) } else { $0 } }
+        )
     }
 
-    func interval(_ skeleton: Unicode.CLDR.Date.Skeleton, difference: Unicode.CLDR.Date.Skeleton.Difference) -> Unicode.CLDR.Date.Pattern? {
+    func interval(_ skeleton: Unicode.CLDR.Date.Skeleton, difference: Unicode.CLDR.Date.Difference) -> Unicode.CLDR.Date.Pattern? {
         Self.entries(Self.intervals[intervals])[skeleton.text + "/" + difference.rawValue].flatMap(Self.pattern)
     }
 
@@ -128,9 +143,9 @@ extension Unicode.CLDR.Record {
         return Unicode.CLDR.Currency.Data(pattern: pattern, symbols: symbols)
     }
 
-    static func pattern(_ text: String) -> Unicode.CLDR.Date.Pattern? {
-        do throws(Unicode.CLDR.Date.Pattern.Error) {
-            return try Unicode.CLDR.Date.Pattern(text)
+    static func pattern<Field: Unicode.CLDR.Field>(_ text: String) -> Unicode.CLDR.Pattern<Field>? {
+        do throws(Unicode.CLDR.Pattern<Field>.Error) {
+            return try Unicode.CLDR.Pattern<Field>(text)
         } catch {
             return nil
         }
