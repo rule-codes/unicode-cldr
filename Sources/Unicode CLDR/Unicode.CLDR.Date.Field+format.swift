@@ -1,8 +1,8 @@
-import ISO_8601
+import ISO_8601_1
 
 extension Unicode.CLDR.Date.Field {
 
-    func format(_ date: ISO.`8601`.CalendarDate, width: Int, _ record: Unicode.CLDR.Record) -> String {
+    func format(_ date: ISO.`8601`.`1`.CalendarDate, width: Int, _ record: Unicode.CLDR.Record) -> String {
         let number = record.number
         switch self {
         case .era:

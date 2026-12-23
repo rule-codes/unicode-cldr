@@ -1,7 +1,7 @@
 public import IETF_BCP_47
-public import ISO_8601
+public import ISO_8601_1
 
-extension ISO.`8601`.Time {
+extension ISO.`8601`.`1`.Time {
 
     public func formatted(
         _ style: Unicode.CLDR.Time.Style,

@@ -22,7 +22,7 @@ extension `Unicode.CLDR.Pattern Tests`.Test.Unit {
 
     @Test
     func `every style formats a date in its locale`() throws {
-        let date = try ISO.`8601`.CalendarDate(year: 2026, month: 11, day: 10)
+        let date = try ISO.`8601`.`1`.CalendarDate(year: 2026, month: 11, day: 10)
         #expect(date.formatted(.full, in: .nl) == "dinsdag 10 november 2026")
         #expect(date.formatted(.medium, in: .nl) == "10 nov 2026")
         #expect(date.formatted(.short, in: .nl) == "10-11-2026")
@@ -35,7 +35,7 @@ extension `Unicode.CLDR.Pattern Tests`.Test.Unit {
 
     @Test
     func `dates use the locale's default digits`() throws {
-        let date = try ISO.`8601`.CalendarDate(year: 2026, month: 11, day: 10)
+        let date = try ISO.`8601`.`1`.CalendarDate(year: 2026, month: 11, day: 10)
         let bengali = try IETF.BCP.`47`.Tag("bn")
         #expect(Unicode.CLDR.digits(in: bengali) == ["০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯"])
         #expect(date.formatted(.long, in: bengali) == "১০ নভেম্বর, ২০২৬")
@@ -60,13 +60,13 @@ extension `Unicode.CLDR.Pattern Tests`.Test.Unit {
                 .field(.day, 1), .literal(" de "), .field(.month, 4), .literal(" o'clock '"), .field(.year, 1),
             ]
         )
-        let date = try ISO.`8601`.CalendarDate(year: 2026, month: 3, day: 1)
+        let date = try ISO.`8601`.`1`.CalendarDate(year: 2026, month: 3, day: 1)
         #expect(date.formatted(pattern, in: .es) == "1 de marzo o'clock '2026")
     }
 
     @Test
     func `fields take their width`() throws {
-        let date = try ISO.`8601`.CalendarDate(year: 2026, month: 3, day: 1)
+        let date = try ISO.`8601`.`1`.CalendarDate(year: 2026, month: 3, day: 1)
         let pattern = try Unicode.CLDR.Date.Pattern("G GGGG GGGGG y yy yyyyy M MM MMM MMMM MMMMM LLLL d dd E EEEE EEEEE EEEEEE cccc")
         #expect(
             date.formatted(pattern, in: .en)
@@ -79,7 +79,7 @@ extension `Unicode.CLDR.Pattern Tests`.Test.`Edge Case` {
 
     @Test
     func `years before 1 count backwards in the era before`() throws {
-        let date = try ISO.`8601`.CalendarDate(year: 0, month: 1, day: 1)
+        let date = try ISO.`8601`.`1`.CalendarDate(year: 0, month: 1, day: 1)
         #expect(date.formatted(try Unicode.CLDR.Date.Pattern("y G"), in: .en) == "1 BC")
     }
 

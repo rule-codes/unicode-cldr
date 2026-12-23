@@ -9,13 +9,13 @@ import Unicode_CLDR
 
     static let noon = (12, 0, 0)
 
-    static func time(_ clock: (Int, Int, Int), nanoseconds: Int = 0, offset minutes: Int? = nil) throws -> ISO.`8601`.Time {
-        try ISO.`8601`.Time(
+    static func time(_ clock: (Int, Int, Int), nanoseconds: Int = 0, offset minutes: Int? = nil) throws -> ISO.`8601`.`1`.Time {
+        try ISO.`8601`.`1`.Time(
             hour: clock.0,
             minute: clock.1,
             second: clock.2,
             nanoseconds: nanoseconds,
-            offset: minutes.map { try ISO.`8601`.Timezone.Offset(seconds: $0 * 60) }
+            offset: minutes.map { try ISO.`8601`.`1`.Timezone.Offset(seconds: $0 * 60) }
         )
     }
 
@@ -207,7 +207,7 @@ extension `Unicode.CLDR.Time Tests` {
 
     @Test
     func `a time of an hour alone counts from the whole hour`() throws {
-        #expect(try ISO.`8601`.Time(hour: 9).formatted(.medium, in: .nl) == "09:00:00")
+        #expect(try ISO.`8601`.`1`.Time(hour: 9).formatted(.medium, in: .nl) == "09:00:00")
     }
 
     @Test(arguments: ["d", "y HH", "HHH", "mmm", "aaaaaa", "OO", "vv", "zzzzz", "Q"])

@@ -1,8 +1,8 @@
-import ISO_8601
+import ISO_8601_1
 
 extension Unicode.CLDR.Time.Zone {
 
-    func format(_ offset: ISO.`8601`.Timezone.Offset?, width: Int, _ record: Unicode.CLDR.Record) -> String {
+    func format(_ offset: ISO.`8601`.`1`.Timezone.Offset?, width: Int, _ record: Unicode.CLDR.Record) -> String {
         guard let offset else {
             return record.zone.unknown
         }
@@ -16,7 +16,7 @@ extension Unicode.CLDR.Time.Zone {
         }
     }
 
-    static func iso(_ offset: ISO.`8601`.Timezone.Offset, width: Int, isZulu: Bool) -> String {
+    static func iso(_ offset: ISO.`8601`.`1`.Timezone.Offset, width: Int, isZulu: Bool) -> String {
         if isZulu, offset == .utc {
             return "Z"
         }

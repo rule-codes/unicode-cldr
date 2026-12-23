@@ -14,7 +14,7 @@ extension `Unicode.CLDR Tests`.Test.Unit {
 
     @Test
     func `the point of use reads as the issue sketches it`() throws {
-        let date = try ISO.`8601`.CalendarDate(year: 2026, month: 11, day: 10)
+        let date = try ISO.`8601`.`1`.CalendarDate(year: 2026, month: 11, day: 10)
         #expect(date.formatted(.long, in: .nl) == "10 november 2026")
         #expect(date.formatted(.long, in: .en) == "November 10, 2026")
         #expect(date.formatted(.long, in: try IETF.BCP.`47`.Tag("en-GB")) == "10 November 2026")

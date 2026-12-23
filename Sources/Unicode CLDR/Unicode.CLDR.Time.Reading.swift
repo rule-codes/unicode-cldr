@@ -1,4 +1,4 @@
-import ISO_8601
+import ISO_8601_1
 
 extension Unicode.CLDR.Time {
 
@@ -12,13 +12,13 @@ extension Unicode.CLDR.Time {
 
         let nanoseconds: Int
 
-        let offset: ISO.`8601`.Timezone.Offset?
+        let offset: ISO.`8601`.`1`.Timezone.Offset?
     }
 }
 
 extension Unicode.CLDR.Time.Reading {
 
-    init(_ time: ISO.`8601`.Time) {
+    init(_ time: ISO.`8601`.`1`.Time) {
         self.init(
             hour: time.hour,
             minute: time.minute ?? 0,
@@ -28,7 +28,7 @@ extension Unicode.CLDR.Time.Reading {
         )
     }
 
-    init(_ value: ISO.`8601`.DateTime) {
+    init(_ value: ISO.`8601`.`1`.DateTime) {
         self.init(
             hour: value.hour,
             minute: value.minute,

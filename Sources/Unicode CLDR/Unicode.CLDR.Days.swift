@@ -1,4 +1,4 @@
-public import ISO_8601
+public import ISO_8601_1
 
 extension Unicode.CLDR {
 
@@ -10,7 +10,7 @@ extension Unicode.CLDR {
 
 extension Unicode.CLDR.Days {
 
-    public subscript(weekday: ISO.`8601`.Weekday) -> String {
+    public subscript(weekday: ISO.`8601`.`1`.Weekday) -> String {
         names[weekday.gregorianNumber]
     }
 }

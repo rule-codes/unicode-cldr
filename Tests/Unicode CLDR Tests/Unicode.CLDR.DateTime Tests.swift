@@ -3,13 +3,13 @@ import Unicode_CLDR
 
 @Suite struct `Unicode.CLDR.DateTime Tests` {
 
-    static func value(_ hour: Int, offset minutes: Int = 0) throws -> ISO.`8601`.DateTime {
-        try ISO.`8601`.DateTime(
+    static func value(_ hour: Int, offset minutes: Int = 0) throws -> ISO.`8601`.`1`.DateTime {
+        try ISO.`8601`.`1`.DateTime(
             year: 2000,
             month: 1,
             day: 1,
             hour: hour,
-            offset: ISO.`8601`.Timezone.Offset(seconds: minutes * 60)
+            offset: ISO.`8601`.`1`.Timezone.Offset(seconds: minutes * 60)
         )
     }
 }

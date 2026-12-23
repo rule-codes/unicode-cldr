@@ -1,4 +1,4 @@
-public import ISO_8601
+public import ISO_8601_1
 
 extension Unicode.CLDR {
 
@@ -20,7 +20,7 @@ extension Unicode.CLDR {
 
 extension Unicode.CLDR.Month {
 
-    public init(_ date: ISO.`8601`.CalendarDate) {
+    public init(_ date: ISO.`8601`.`1`.CalendarDate) {
         self = Self.allCases[date.month - 1]
     }
 

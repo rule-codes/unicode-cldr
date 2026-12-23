@@ -1,4 +1,4 @@
-import ISO_8601
+import ISO_8601_1
 
 extension Unicode.CLDR.Date.Pattern {
 
@@ -22,8 +22,8 @@ extension Unicode.CLDR.Date.Pattern {
 extension Unicode.CLDR.Record {
 
     func interval(
-        from start: ISO.`8601`.CalendarDate,
-        to end: ISO.`8601`.CalendarDate,
+        from start: ISO.`8601`.`1`.CalendarDate,
+        to end: ISO.`8601`.`1`.CalendarDate,
         _ skeleton: Unicode.CLDR.Date.Skeleton
     ) -> String? {
         guard let single = self.skeleton(skeleton) else {

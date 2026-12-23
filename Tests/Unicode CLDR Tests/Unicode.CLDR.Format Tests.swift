@@ -1,5 +1,5 @@
 import ISO_4217
-import ISO_8601
+import ISO_8601_1
 import Testing
 import Unicode_CLDR
 
@@ -13,8 +13,8 @@ extension `Unicode.CLDR.Format Tests` {
 
 extension `Unicode.CLDR.Format Tests` {
 
-    static func date(_ year: Int, _ month: Int, _ day: Int) throws -> ISO.`8601`.CalendarDate {
-        try ISO.`8601`.CalendarDate(year: year, month: month, day: day)
+    static func date(_ year: Int, _ month: Int, _ day: Int) throws -> ISO.`8601`.`1`.CalendarDate {
+        try ISO.`8601`.`1`.CalendarDate(year: year, month: month, day: day)
     }
 }
 
