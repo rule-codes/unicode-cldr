@@ -17,6 +17,6 @@ extension Unicode.CLDR.Plural.Rules {
     }
 
     public var categories: [Unicode.CLDR.Plural.Category] {
-        rules.map(\.category) + [.other]
+        rules.map { $0.category } + [.other]
     }
 }

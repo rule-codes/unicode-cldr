@@ -6,7 +6,7 @@ extension Unicode.CLDR.Resolution {
         var script: Substring?
         var region: Substring?
         while let subtag = Self.subtag(&rest) {
-            if script == nil, subtag.count == 4, subtag.allSatisfy(\.isLetter) {
+            if script == nil, subtag.count == 4, subtag.allSatisfy({ $0.isLetter }) {
                 script = subtag
             } else if region == nil, subtag.count == 2 || subtag.count == 3 {
                 region = subtag

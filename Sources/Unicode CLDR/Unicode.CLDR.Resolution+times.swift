@@ -81,11 +81,12 @@ extension Unicode.CLDR.Resolution {
         guard let time = time(Unicode.CLDR.Time.Skeleton(clock)) else {
             return nil
         }
+        let months = date.count { $0 == "M" }
         let style: Unicode.CLDR.Date.Style =
-            if date.contains("MMMM") {
+            if months >= 4 {
                 date.contains("E") ? .full : .long
             } else {
-                date.contains("MMM") ? .medium : .short
+                months == 3 ? .medium : .short
             }
         return joined(day, time, record.joint(joint, style))
     }
