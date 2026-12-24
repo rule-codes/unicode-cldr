@@ -1,7 +1,9 @@
 public import Cardinal
+internal import Product_Macro
 
 extension Unicode.CLDR.Number {
 
+    @Memberwise
     public struct Format: Sendable, Hashable {
 
         public var minimumIntegerDigits: Cardinal?
@@ -14,43 +16,17 @@ extension Unicode.CLDR.Number {
 
         public var maximumSignificantDigits: Cardinal?
 
-        public var grouping: Grouping
+        public var grouping: Grouping = .auto
 
-        public var sign: Sign
+        public var sign: Sign = .auto
 
-        public var rounding: Rounding
+        public var rounding: Rounding = .halfEven
 
-        public var increment: Cardinal
+        public var increment: Cardinal = 1
 
-        public var priority: Priority
+        public var priority: Priority = .auto
 
-        public var trailingZeros: TrailingZeros
-
-        public init(
-            minimumIntegerDigits: Cardinal? = nil,
-            minimumFractionDigits: Cardinal? = nil,
-            maximumFractionDigits: Cardinal? = nil,
-            minimumSignificantDigits: Cardinal? = nil,
-            maximumSignificantDigits: Cardinal? = nil,
-            grouping: Grouping = .auto,
-            sign: Sign = .auto,
-            rounding: Rounding = .halfEven,
-            increment: Cardinal = 1,
-            priority: Priority = .auto,
-            trailingZeros: TrailingZeros = .auto
-        ) {
-            self.minimumIntegerDigits = minimumIntegerDigits
-            self.minimumFractionDigits = minimumFractionDigits
-            self.maximumFractionDigits = maximumFractionDigits
-            self.minimumSignificantDigits = minimumSignificantDigits
-            self.maximumSignificantDigits = maximumSignificantDigits
-            self.grouping = grouping
-            self.sign = sign
-            self.rounding = rounding
-            self.increment = increment
-            self.priority = priority
-            self.trailingZeros = trailingZeros
-        }
+        public var trailingZeros: TrailingZeros = .auto
     }
 }
 

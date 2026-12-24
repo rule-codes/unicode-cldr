@@ -1,5 +1,8 @@
+internal import Product_Macro
+
 extension Unicode.CLDR.Unit {
 
+    @Memberwise
     public struct Pattern: Sendable, Hashable {
 
         public let zero: String?
@@ -13,15 +16,6 @@ extension Unicode.CLDR.Unit {
         public let many: String?
 
         public let other: String
-
-        public init(zero: String?, one: String?, two: String?, few: String?, many: String?, other: String) {
-            self.zero = zero
-            self.one = one
-            self.two = two
-            self.few = few
-            self.many = many
-            self.other = other
-        }
     }
 }
 
