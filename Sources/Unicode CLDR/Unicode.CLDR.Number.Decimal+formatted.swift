@@ -15,7 +15,11 @@ extension Unicode.CLDR.Number.Decimal {
     }
 
     func formatted(_ format: Unicode.CLDR.Number.Format, _ data: Unicode.CLDR.Number.Data) -> String {
-        formattedParts(format, data).map(\.text).joined()
+        var text = ""
+        for part in formattedParts(format, data) {
+            text += part.text
+        }
+        return text
     }
 
     func formattedParts(_ format: Unicode.CLDR.Number.Format, _ data: Unicode.CLDR.Number.Data) -> [Unicode.CLDR.Number.Part] {

@@ -1,18 +1,25 @@
 extension Unicode.CLDR.Resolution {
 
     var cycle: Unicode.CLDR.Time.Cycle {
-        let subtags = first.split(separator: "-")
-        let language = String(subtags[0])
-        let script = subtags.dropFirst().first { $0.count == 4 && $0.allSatisfy(\.isLetter) }
-        let region = subtags.dropFirst().first { $0.count == 2 || $0.count == 3 }
-        let keys =
-            if let region {
-                [language + "-" + region, String(region)]
-            } else if let script {
-                [language + "-" + script, language]
-            } else {
-                [language]
+        var rest = Substring(first)
+        let language = String(Self.subtag(&rest) ?? "")
+        var script: Substring?
+        var region: Substring?
+        while let subtag = Self.subtag(&rest) {
+            if script == nil, subtag.count == 4, subtag.allSatisfy(\.isLetter) {
+                script = subtag
+            } else if region == nil, subtag.count == 2 || subtag.count == 3 {
+                region = subtag
             }
-        return keys.lazy.compactMap(Unicode.CLDR.Time.Cycle.preferred).first ?? .h23
+        }
+        if let region {
+            return Unicode.CLDR.Time.Cycle.preferred(language + "-" + region)
+                ?? Unicode.CLDR.Time.Cycle.preferred(String(region))
+                ?? .h23
+        }
+        if let script, let cycle = Unicode.CLDR.Time.Cycle.preferred(language + "-" + script) {
+            return cycle
+        }
+        return Unicode.CLDR.Time.Cycle.preferred(language) ?? .h23
     }
 }

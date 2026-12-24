@@ -253,3 +253,16 @@ extension `Unicode.CLDR.Number Tests`.Test.`Edge Case` {
         #expect(throws: Unicode.CLDR.Number.Pattern.Error.unterminatedQuote) { try Unicode.CLDR.Number.Pattern("'a#") }
     }
 }
+
+extension `Unicode.CLDR.Number Tests`.Test.`Edge Case` {
+
+    @Test
+    func `digits past the inline store are kept`() throws {
+        let text = "1234567890123456789012345678.000000000000000000000001"
+        let value = try Unicode.CLDR.Number.Decimal(text)
+        #expect(value.description == text)
+        #expect(value.adding(value).description == "2469135780246913578024691356.000000000000000000000002")
+        #expect(value == value)
+        #expect(value != value.adding(1))
+    }
+}

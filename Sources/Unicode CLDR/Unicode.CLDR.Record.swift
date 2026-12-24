@@ -126,21 +126,25 @@ extension Unicode.CLDR.Record {
         return fallback
     }
 
-    var currencyData: Unicode.CLDR.Currency.Data {
-        let lines = Self.currencies[currency].split(separator: "\n", omittingEmptySubsequences: false)
-        var symbols: [String: String] = [:]
-        for line in lines.dropFirst() {
-            if let equals = line.firstIndex(of: "=") {
-                symbols[String(line[..<equals])] = String(line[line.index(after: equals)...])
+    var currencyPattern: Unicode.CLDR.Number.Pattern {
+        let line = Self.currencies[currency].prefix { $0 != "\n" }
+        do throws(Unicode.CLDR.Number.Pattern.Error) {
+            return try Unicode.CLDR.Number.Pattern(line)
+        } catch {
+            return number.pattern
+        }
+    }
+
+    func currencySymbol(_ code: String) -> String? {
+        var rest = Self.currencies[currency].drop { $0 != "\n" }.dropFirst()
+        while !rest.isEmpty {
+            let line = rest.prefix { $0 != "\n" }
+            rest = rest[line.endIndex...].dropFirst()
+            if let equals = line.firstIndex(of: "="), line[..<equals] == code {
+                return String(line[line.index(after: equals)...])
             }
         }
-        let pattern: Unicode.CLDR.Number.Pattern
-        do throws(Unicode.CLDR.Number.Pattern.Error) {
-            pattern = try Unicode.CLDR.Number.Pattern(lines[0])
-        } catch {
-            pattern = number.pattern
-        }
-        return Unicode.CLDR.Currency.Data(pattern: pattern, symbols: symbols)
+        return nil
     }
 
     static func pattern<Field: Unicode.CLDR.Field>(_ text: String) -> Unicode.CLDR.Pattern<Field>? {

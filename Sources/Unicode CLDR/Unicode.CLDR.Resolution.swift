@@ -91,7 +91,12 @@ extension Unicode.CLDR.Resolution {
     }
 
     var record: Unicode.CLDR.Record {
-        Unicode.CLDR.Record(row: chain.lazy.compactMap(Unicode.CLDR.Record.row).first ?? 0)
+        for identifier in chain {
+            if let row = Unicode.CLDR.Record.row(identifier) {
+                return Unicode.CLDR.Record(row: row)
+            }
+        }
+        return Unicode.CLDR.Record(row: 0)
     }
 
     func rules(_ kind: Unicode.CLDR.Plural.Kind) -> Unicode.CLDR.Plural.Rules {

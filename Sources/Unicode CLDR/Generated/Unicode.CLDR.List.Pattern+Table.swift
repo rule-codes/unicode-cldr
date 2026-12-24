@@ -218,7 +218,7 @@ extension Unicode.CLDR.List.Pattern {
         Unicode.CLDR.List.Pattern(start: "{0}, {1}", middle: "{0}, {1}", end: "{0} {1}", two: "{0}, {1}"),
     ]
 
-    static func table(_ key: String) -> [Int]? {
+    static func table(_ key: String) -> InlineArray<9, Int>? {
         switch key {
         case "af": [0, 0, 1, 2, 2, 2, 3, 3, 4]
 

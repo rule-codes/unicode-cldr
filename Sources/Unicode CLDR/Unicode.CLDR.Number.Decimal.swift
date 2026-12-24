@@ -4,11 +4,11 @@ extension Unicode.CLDR.Number {
 
         public let isNegative: Bool
 
-        var digits: [UInt8]
+        var digits: Digits
 
         var point: Int
 
-        init(negative: Bool, digits: [UInt8], point: Int) {
+        init(negative: Bool, digits: Digits, point: Int) {
             var digits = digits
             var point = point
             while let first = digits.first, first == 0 {
@@ -26,7 +26,7 @@ extension Unicode.CLDR.Number.Decimal {
 
     public init(_ value: some BinaryInteger) {
         var magnitude = value.magnitude
-        var digits: [UInt8] = []
+        var digits = Digits()
         while magnitude > 0 {
             digits.append(UInt8(magnitude % 10))
             magnitude /= 10
@@ -56,7 +56,7 @@ extension Unicode.CLDR.Number.Decimal {
         self.init(negative: parsed.negative, digits: parsed.digits, point: parsed.point)
     }
 
-    typealias Parsed = (negative: Bool, digits: [UInt8], point: Int)
+    typealias Parsed = (negative: Bool, digits: Digits, point: Int)
 
     static func parse(_ text: some StringProtocol, exponentLeadingZeros: Bool) throws(Error) -> Parsed {
         let bytes = text.utf8
@@ -79,8 +79,7 @@ extension Unicode.CLDR.Number.Decimal {
             negative = true
             bytes.formIndex(after: &index)
         }
-        var digits: [UInt8] = []
-        digits.reserveCapacity(bytes.count)
+        var digits = Digits()
         var leading: UInt8?
         var integerCount = 0
         while let value = digit() {
@@ -173,6 +172,19 @@ extension Unicode.CLDR.Number.Decimal {
         }
         return Array(repeating: 0, count: max(0, -point)) + digits[max(point, 0)...]
     }
+
+    var integerCount: Int {
+        max(0, point)
+    }
+
+    func integerDigit(_ index: Int) -> UInt8 {
+        index < digits.count ? digits[index] : 0
+    }
+
+    func fractionDigit(_ index: Int) -> UInt8 {
+        let position = point + index
+        return position >= 0 && position < digits.count ? digits[position] : 0
+    }
 }
 
 extension Unicode.CLDR.Number.Decimal {
@@ -180,10 +192,17 @@ extension Unicode.CLDR.Number.Decimal {
     func rounded(fractionDigits count: Int, increment: Int = 1, _ mode: Unicode.CLDR.Number.Format.Rounding) -> Self {
         let step = max(1, increment)
         let cut = point + count
-        let integer: [UInt8] = cut <= 0 ? [] : (0..<cut).map { $0 < digits.count ? digits[$0] : 0 }
-        let discarded: [UInt8] =
-            cut >= digits.count ? [] : Array(repeating: 0, count: max(0, -cut)) + digits[max(cut, 0)...]
-        var quotient: [UInt8] = []
+        var integer = Digits()
+        for position in 0..<max(0, cut) {
+            integer.append(integerDigit(position))
+        }
+        var discarded = Digits()
+        if cut < digits.count {
+            for position in cut..<digits.count {
+                discarded.append(position < 0 ? 0 : digits[position])
+            }
+        }
+        var quotient = Digits()
         var remainder = 0
         for digit in integer {
             remainder = remainder * 10 + Int(digit)
@@ -224,7 +243,7 @@ extension Unicode.CLDR.Number.Decimal {
         return rounded(fractionDigits: count - point, mode)
     }
 
-    static func subtracting(_ value: Int, from digits: [UInt8]) -> [UInt8] {
+    static func subtracting(_ value: Int, from digits: Digits) -> Digits {
         var result = digits
         var borrow = value
         for position in result.indices.reversed() where borrow > 0 {
@@ -240,7 +259,7 @@ extension Unicode.CLDR.Number.Decimal {
         return result
     }
 
-    static func adding(_ value: Int, to digits: [UInt8]) -> [UInt8] {
+    static func adding(_ value: Int, to digits: Digits) -> Digits {
         var result = digits
         var carry = value
         for position in result.indices.reversed() where carry > 0 {
@@ -250,7 +269,7 @@ extension Unicode.CLDR.Number.Decimal {
             carry += current / 10
         }
         while carry > 0 {
-            result.insert(UInt8(carry % 10), at: 0)
+            result.insertFirst(UInt8(carry % 10))
             carry /= 10
         }
         return result

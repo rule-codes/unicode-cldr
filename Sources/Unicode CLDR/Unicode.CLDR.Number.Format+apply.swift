@@ -30,65 +30,74 @@ extension Unicode.CLDR.Number.Format {
             let more = significantPosition >= maximumFraction
             result = (priority == .morePrecision) == more ? bySignificance() : byFraction()
         }
-        guard trailingZeros == .stripIfInteger, result.fractionDigits.allSatisfy({ $0 == 0 }) else {
+        guard trailingZeros == .stripIfInteger, (0..<result.fractionCount).allSatisfy({ result.fractionDigit($0) == 0 }) else {
             return result
         }
         return result.trimmed(toFractionDigits: 0)
     }
 
     func parts(_ decimal: Unicode.CLDR.Number.Decimal, _ data: Unicode.CLDR.Number.Data, symbol: String = "¤") -> [Unicode.CLDR.Number.Part] {
-        let pattern = data.pattern
-        var integer = decimal.integerDigits.map { Character(String($0)) }
-        let minimumInteger = Int(clamping: minimumIntegerDigits ?? pattern.minimumIntegerDigits)
-        if integer.count < minimumInteger {
-            integer = Array(repeating: "0", count: minimumInteger - integer.count) + integer
+        let minimumInteger = Int(clamping: minimumIntegerDigits ?? data.pattern.minimumIntegerDigits)
+        let fractionCount = decimal.fractionCount
+        var count = max(decimal.integerCount, minimumInteger)
+        if count == 0, fractionCount == 0 {
+            count = 1
         }
-        if integer.isEmpty, decimal.fractionDigits.isEmpty {
-            integer = ["0"]
-        }
-        var body: [Unicode.CLDR.Number.Part] = []
-        for (index, group) in groups(data.localized(String(integer)), data).enumerated() {
-            if index > 0 {
-                body.append(.group(data.symbols.group))
+        return signed(negative: decimal.isNegative, zero: decimal.isZero, data, symbol: symbol, bodyCount: 2 * count + 2) { body in
+            integer(decimal, count: count, data, into: &body)
+            guard fractionCount > 0 else {
+                return
             }
-            body.append(.integer(group))
-        }
-        let fraction = decimal.fractionDigits.map(String.init).joined()
-        if !fraction.isEmpty {
+            var fraction = ""
+            for index in 0..<fractionCount {
+                fraction.append(data.digits[Int(decimal.fractionDigit(index))])
+            }
             body.append(.decimal(data.symbols.decimal))
-            body.append(.fraction(data.localized(fraction)))
+            body.append(.fraction(fraction))
         }
-        return signed(body, negative: decimal.isNegative, zero: decimal.isZero, data, symbol: symbol)
     }
 
-    func groups(_ integer: String, _ data: Unicode.CLDR.Number.Data) -> [String] {
-        guard let grouping = data.pattern.grouping else {
-            return [integer]
-        }
+    func integer(
+        _ decimal: Unicode.CLDR.Number.Decimal,
+        count: Int,
+        _ data: Unicode.CLDR.Number.Data,
+        into body: inout [Unicode.CLDR.Number.Part]
+    ) {
         let minimum: Int? =
-            switch self.grouping {
+            switch grouping {
             case .auto: Int(clamping: data.minimumGroupingDigits)
             case .always: 1
             case .min2: max(2, Int(clamping: data.minimumGroupingDigits))
             case .never: nil
             }
-        let digits = Array(integer)
-        let primary = Int(clamping: grouping.primary)
-        let secondary = Int(clamping: grouping.secondary)
-        guard let minimum, digits.count >= primary + minimum else {
-            return [integer]
+        var primary = 0
+        var secondary = 1
+        if let sizes = data.pattern.grouping, let minimum, count >= Int(clamping: sizes.primary) + minimum {
+            primary = Int(clamping: sizes.primary)
+            secondary = max(1, Int(clamping: sizes.secondary))
         }
-        var groups: [String] = [String(digits.suffix(primary))]
-        var end = digits.count - primary
-        while end > 0 {
-            let start = max(0, end - secondary)
-            groups.insert(String(digits[start..<end]), at: 0)
-            end = start
+        let padding = count - decimal.integerCount
+        var group = ""
+        for index in 0..<count {
+            group.append(data.digits[index < padding ? 0 : Int(decimal.integerDigit(index - padding))])
+            let rest = count - index - 1
+            if primary > 0, rest >= primary, (rest - primary) % secondary == 0 {
+                body.append(.integer(group))
+                body.append(.group(data.symbols.group))
+                group = ""
+            }
         }
-        return groups
+        body.append(.integer(group))
     }
 
-    func signed(_ body: [Unicode.CLDR.Number.Part], negative: Bool, zero: Bool, _ data: Unicode.CLDR.Number.Data, symbol: String) -> [Unicode.CLDR.Number.Part] {
+    func signed(
+        negative: Bool,
+        zero: Bool,
+        _ data: Unicode.CLDR.Number.Data,
+        symbol: String,
+        bodyCount: Int,
+        body: (inout [Unicode.CLDR.Number.Part]) -> Void
+    ) -> [Unicode.CLDR.Number.Part] {
         let pattern = data.pattern
         let shown: Unicode.CLDR.Number.Pattern.Affix? =
             switch sign {
@@ -98,56 +107,75 @@ extension Unicode.CLDR.Number.Format {
             case .negative: negative && !zero ? .minusSign : nil
             case .never: nil
             }
-        let affixes: Unicode.CLDR.Number.Pattern.Affixes
+        var affixes = pattern.positive
+        var leading: Unicode.CLDR.Number.Pattern.Affix?
+        var plus = false
         switch shown {
         case .minusSign:
-            affixes =
-                pattern.negative
-                ?? Unicode.CLDR.Number.Pattern.Affixes(prefix: [.minusSign] + pattern.positive.prefix, suffix: pattern.positive.suffix)
+            if let negative = pattern.negative {
+                affixes = negative
+            } else {
+                leading = .minusSign
+            }
 
         case .plusSign:
-            let plus: (Unicode.CLDR.Number.Pattern.Affix) -> Unicode.CLDR.Number.Pattern.Affix = { $0 == .minusSign ? .plusSign : $0 }
-            affixes =
-                pattern.negative.map {
-                    Unicode.CLDR.Number.Pattern.Affixes(prefix: $0.prefix.map(plus), suffix: $0.suffix.map(plus))
-                }
-                ?? Unicode.CLDR.Number.Pattern.Affixes(prefix: [.plusSign] + pattern.positive.prefix, suffix: pattern.positive.suffix)
+            if let negative = pattern.negative {
+                affixes = negative
+                plus = true
+            } else {
+                leading = .plusSign
+            }
 
         case .text, .currency, .none:
-            affixes = pattern.positive
+            break
         }
-        return spaced(render(affixes.prefix, data, symbol) + body + render(affixes.suffix, data, symbol))
+        var parts: [Unicode.CLDR.Number.Part] = []
+        parts.reserveCapacity(bodyCount + affixes.prefix.count + affixes.suffix.count + 3)
+        if let leading {
+            parts.append(render(leading, data, symbol))
+        }
+        for piece in affixes.prefix {
+            parts.append(render(plus && piece == .minusSign ? .plusSign : piece, data, symbol))
+        }
+        body(&parts)
+        for piece in affixes.suffix {
+            parts.append(render(plus && piece == .minusSign ? .plusSign : piece, data, symbol))
+        }
+        space(&parts)
+        return parts
     }
 
-    func render(_ pieces: [Unicode.CLDR.Number.Pattern.Affix], _ data: Unicode.CLDR.Number.Data, _ symbol: String) -> [Unicode.CLDR.Number.Part] {
-        pieces.map { piece in
-            switch piece {
-            case .text(let text): .literal(text)
-            case .minusSign: .minusSign(data.symbols.minusSign)
-            case .plusSign: .plusSign(data.symbols.plusSign)
-            case .currency: .currency(symbol)
-            }
+    func render(
+        _ piece: Unicode.CLDR.Number.Pattern.Affix,
+        _ data: Unicode.CLDR.Number.Data,
+        _ symbol: String
+    ) -> Unicode.CLDR.Number.Part {
+        switch piece {
+        case .text(let text): .literal(text)
+        case .minusSign: .minusSign(data.symbols.minusSign)
+        case .plusSign: .plusSign(data.symbols.plusSign)
+        case .currency: .currency(symbol)
         }
     }
 
-    func spaced(_ parts: [Unicode.CLDR.Number.Part]) -> [Unicode.CLDR.Number.Part] {
-        var result: [Unicode.CLDR.Number.Part] = []
-        for (index, part) in parts.enumerated() {
-            if case .currency(let symbol) = part {
-                let before = index > 0 && parts[index - 1].isDigits
-                let after = index + 1 < parts.count && parts[index + 1].isDigits
-                if before, let last = symbol.last, last.isSpacedFromDigits {
-                    result.append(.literal("\u{A0}"))
-                }
-                result.append(part)
-                if after, let first = symbol.first, first.isSpacedFromDigits {
-                    result.append(.literal("\u{A0}"))
-                }
-            } else {
-                result.append(part)
+    func space(_ parts: inout [Unicode.CLDR.Number.Part]) {
+        var index = 0
+        while index < parts.count {
+            guard case .currency(let symbol) = parts[index] else {
+                index += 1
+                continue
             }
+            let before = index > 0 && parts[index - 1].isDigits
+            let after = index + 1 < parts.count && parts[index + 1].isDigits
+            if after, let first = symbol.first, first.isSpacedFromDigits {
+                parts.insert(.literal("\u{A0}"), at: index + 1)
+            }
+            if before, let last = symbol.last, last.isSpacedFromDigits {
+                parts.insert(.literal("\u{A0}"), at: index)
+                index += 1
+            }
+            index += 1
         }
-        return result
     }
 }
 

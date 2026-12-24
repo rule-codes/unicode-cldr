@@ -13,47 +13,44 @@ extension Unicode.CLDR.Pattern {
     public init(_ text: some StringProtocol) throws(Error) {
         var elements: [Element] = []
         var literal = ""
-        let characters = Array(text)
-        var index = 0
+        var rest = Substring(text)
         func flush() {
             if !literal.isEmpty {
                 elements.append(.literal(literal))
                 literal = ""
             }
         }
-        while index < characters.count {
-            let character = characters[index]
+        while let character = rest.first {
+            rest.removeFirst()
             if character == "'" {
-                if index + 1 < characters.count, characters[index + 1] == "'" {
+                if rest.first == "'" {
                     literal.append("'")
-                    index += 2
+                    rest.removeFirst()
                     continue
                 }
-                index += 1
                 var closed = false
-                while index < characters.count {
-                    if characters[index] == "'" {
-                        if index + 1 < characters.count, characters[index + 1] == "'" {
+                while let quoted = rest.first {
+                    rest.removeFirst()
+                    if quoted == "'" {
+                        if rest.first == "'" {
                             literal.append("'")
-                            index += 2
+                            rest.removeFirst()
                             continue
                         }
-                        index += 1
                         closed = true
                         break
                     }
-                    literal.append(characters[index])
-                    index += 1
+                    literal.append(quoted)
                 }
                 guard closed else {
                     throw .unterminatedQuote
                 }
             } else if character.isASCII, character.isLetter {
-                var end = index
-                while end < characters.count, characters[end] == character {
-                    end += 1
+                var width = 1
+                while rest.first == character {
+                    rest.removeFirst()
+                    width += 1
                 }
-                let width = end - index
                 guard let field = Field(letter: character) else {
                     throw .unsupportedField(character, width)
                 }
@@ -62,10 +59,8 @@ extension Unicode.CLDR.Pattern {
                 }
                 flush()
                 elements.append(.field(field, width))
-                index = end
             } else {
                 literal.append(character)
-                index += 1
             }
         }
         flush()

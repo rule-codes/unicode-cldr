@@ -8,7 +8,11 @@ extension Unicode.CLDR.Number.Decimal {
         _ format: Unicode.CLDR.Number.Format = .currency,
         in tag: IETF.BCP.`47`.Tag
     ) -> String {
-        formattedParts(currency: currency, format, in: tag).map(\.text).joined()
+        var text = ""
+        for part in formattedParts(currency: currency, format, in: tag) {
+            text += part.text
+        }
+        return text
     }
 
     public func formattedParts(
@@ -17,15 +21,16 @@ extension Unicode.CLDR.Number.Decimal {
         in tag: IETF.BCP.`47`.Tag
     ) -> [Unicode.CLDR.Number.Part] {
         let record = Unicode.CLDR.Resolution(tag).record
-        let data = record.currencyData
+        let pattern = record.currencyPattern
         let number = record.number
         let localized = Unicode.CLDR.Number.Data(
             digits: number.digits,
             symbols: number.symbols,
-            pattern: data.pattern,
+            pattern: pattern,
             minimumGroupingDigits: number.minimumGroupingDigits
         )
-        return format.parts(format.rounded(self, data.pattern), localized, symbol: data.symbols[currency.value] ?? currency.value)
+        let symbol = record.currencySymbol(currency.value) ?? currency.value
+        return format.parts(format.rounded(self, pattern), localized, symbol: symbol)
     }
 }
 

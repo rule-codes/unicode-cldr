@@ -11,7 +11,11 @@ extension Double {
     }
 
     func formatted(_ format: Unicode.CLDR.Number.Format, _ data: Unicode.CLDR.Number.Data) -> String {
-        formattedParts(format, data).map(\.text).joined()
+        var text = ""
+        for part in formattedParts(format, data) {
+            text += part.text
+        }
+        return text
     }
 
     func formattedParts(_ format: Unicode.CLDR.Number.Format, _ data: Unicode.CLDR.Number.Data) -> [Unicode.CLDR.Number.Part] {
@@ -19,7 +23,9 @@ extension Double {
             if isNaN {
                 return [.nan(data.symbols.nan)]
             }
-            return format.signed([.infinity(data.symbols.infinity)], negative: sign == .minus, zero: false, data, symbol: "¤")
+            return format.signed(negative: sign == .minus, zero: false, data, symbol: "¤", bodyCount: 1) { body in
+                body.append(.infinity(data.symbols.infinity))
+            }
         }
         return decimal.formattedParts(format, data)
     }

@@ -23,22 +23,21 @@ extension Unicode.CLDR.Number {
 extension Unicode.CLDR.Number.Pattern {
 
     public init(_ text: some StringProtocol) throws(Error) {
-        let characters = Array(text)
-        var index = 0
-        let positive = try Self.subpattern(characters, &index)
-        var negative: (affixes: Affixes, number: Body)?
-        if index < characters.count {
-            index += 1
-            negative = try Self.subpattern(characters, &index)
-            if index < characters.count {
-                throw .unexpected(characters[index])
+        var rest = Substring(text)
+        let positive = try Self.subpattern(&rest)
+        var negative: Affixes?
+        if !rest.isEmpty {
+            rest.removeFirst()
+            negative = try Self.subpattern(&rest).affixes
+            if let character = rest.first {
+                throw .unexpected(character)
             }
         }
         let number = positive.number
         self.init(
             text: String(text),
             positive: positive.affixes,
-            negative: negative?.affixes,
+            negative: negative,
             minimumIntegerDigits: number.minimumIntegerDigits,
             minimumFractionDigits: number.minimumFractionDigits,
             maximumFractionDigits: number.maximumFractionDigits,
@@ -53,56 +52,63 @@ extension Unicode.CLDR.Number.Pattern {
         grouping: Grouping?
     )
 
-    static func subpattern(
-        _ characters: [Character],
-        _ index: inout Int
-    ) throws(Error) -> (affixes: Affixes, number: Body) {
-        let prefix = try affix(characters, &index)
-        let number = try body(characters, &index)
-        let suffix = try affix(characters, &index)
-        if index < characters.count, characters[index] != ";" {
-            throw .unexpected(characters[index])
+    static func subpattern(_ rest: inout Substring) throws(Error) -> (affixes: Affixes, number: Body) {
+        let beforePrefix = rest
+        try affix(&rest) { _ in }
+        let number = try body(&rest)
+        let beforeSuffix = rest
+        try affix(&rest) { _ in }
+        if let character = rest.first, character != ";" {
+            throw .unexpected(character)
         }
-        return (Affixes(prefix: prefix, suffix: suffix), number)
+        return (Affixes(prefix: try pieces(beforePrefix), suffix: try pieces(beforeSuffix)), number)
     }
 
-    static func affix(_ characters: [Character], _ index: inout Int) throws(Error) -> [Affix] {
+    static func pieces(_ text: Substring) throws(Error) -> [Affix] {
+        var counted = text
+        var count = 0
+        try affix(&counted) { _ in count += 1 }
+        var rest = text
         var pieces: [Affix] = []
+        pieces.reserveCapacity(count)
+        try affix(&rest) { pieces.append($0) }
+        return pieces
+    }
+
+    static func affix(_ rest: inout Substring, _ emit: (Affix) -> Void) throws(Error) {
         var literal = ""
         func flush() {
             if !literal.isEmpty {
-                pieces.append(.text(literal))
+                emit(.text(literal))
                 literal = ""
             }
         }
-        while index < characters.count {
-            let character = characters[index]
+        while let character = rest.first {
             switch character {
             case "#", "0", ",", ".", ";":
                 flush()
-                return pieces
+                return
 
             case "'":
-                if index + 1 < characters.count, characters[index + 1] == "'" {
+                rest.removeFirst()
+                if rest.first == "'" {
                     literal.append("'")
-                    index += 2
+                    rest.removeFirst()
                     continue
                 }
-                index += 1
                 var closed = false
-                while index < characters.count {
-                    if characters[index] == "'" {
-                        if index + 1 < characters.count, characters[index + 1] == "'" {
+                while let quoted = rest.first {
+                    rest.removeFirst()
+                    if quoted == "'" {
+                        if rest.first == "'" {
                             literal.append("'")
-                            index += 2
+                            rest.removeFirst()
                             continue
                         }
-                        index += 1
                         closed = true
                         break
                     }
-                    literal.append(characters[index])
-                    index += 1
+                    literal.append(quoted)
                 }
                 guard closed else {
                     throw .unterminatedQuote
@@ -110,74 +116,95 @@ extension Unicode.CLDR.Number.Pattern {
 
             case "-":
                 flush()
-                pieces.append(.minusSign)
-                index += 1
+                emit(.minusSign)
+                rest.removeFirst()
 
             case "+":
                 flush()
-                pieces.append(.plusSign)
-                index += 1
+                emit(.plusSign)
+                rest.removeFirst()
 
             case "¤":
                 flush()
-                guard index + 1 >= characters.count || characters[index + 1] != "¤" else {
+                rest.removeFirst()
+                guard rest.first != "¤" else {
                     throw .unsupported(character)
                 }
-                pieces.append(.currency)
-                index += 1
+                emit(.currency)
 
             case "%", "‰", "*", "@", "E", "1", "2", "3", "4", "5", "6", "7", "8", "9":
                 throw .unsupported(character)
 
             default:
                 literal.append(character)
-                index += 1
+                rest.removeFirst()
             }
         }
         flush()
-        return pieces
     }
 
-    static func body(_ characters: [Character], _ index: inout Int) throws(Error) -> Body {
-        var integer: [Character] = []
-        while index < characters.count, "#0,".contains(characters[index]) {
-            integer.append(characters[index])
-            index += 1
-        }
-        var fraction: [Character] = []
-        if index < characters.count, characters[index] == "." {
-            index += 1
-            while index < characters.count, "#0".contains(characters[index]) {
-                fraction.append(characters[index])
-                index += 1
+    static func body(_ rest: inout Substring) throws(Error) -> Body {
+        var digits = 0
+        var zeros = 0
+        var misplaced = false
+        var separators = 0
+        var group = 0
+        var previous = 0
+        while let character = rest.first, character == "#" || character == "0" || character == "," {
+            rest.removeFirst()
+            if character == "," {
+                separators += 1
+                previous = group
+                group = 0
+                continue
+            }
+            digits += 1
+            group += 1
+            if character == "0" {
+                zeros += 1
+            } else if zeros > 0 {
+                misplaced = true
             }
         }
-        let digits = integer.filter { $0 != "," }
-        guard digits.contains("0") || digits.contains("#") || !fraction.isEmpty else {
+        var fraction = 0
+        var fractionZeros = 0
+        var optional = false
+        if rest.first == "." {
+            rest.removeFirst()
+            while let character = rest.first, character == "#" || character == "0" {
+                rest.removeFirst()
+                fraction += 1
+                if character == "#" {
+                    optional = true
+                    continue
+                }
+                fractionZeros += 1
+                if optional {
+                    misplaced = true
+                }
+            }
+        }
+        guard digits > 0 || fraction > 0 else {
             throw .missingDigits
         }
-        if let zero = digits.firstIndex(of: "0"), digits[zero...].contains("#") {
+        guard !misplaced else {
             throw .misplacedDigit
         }
-        if let hash = fraction.firstIndex(of: "#"), fraction[hash...].contains("0") {
-            throw .misplacedDigit
-        }
-        let groups = integer.split(separator: ",", omittingEmptySubsequences: false)
         var grouping: Grouping?
-        if groups.count > 1 {
-            guard let primary = groups.last, !primary.isEmpty else {
+        if separators > 0 {
+            guard group > 0 else {
                 throw .misplacedGrouping
             }
-            let secondary = groups.count > 2 ? groups[groups.count - 2].count : primary.count
+            let secondary = separators > 1 ? previous : group
             guard secondary > 0 else {
                 throw .misplacedGrouping
             }
-            grouping = Grouping(primary: Cardinal(UInt(primary.count)), secondary: Cardinal(UInt(secondary)))
+            grouping = Grouping(primary: Cardinal(UInt(group)), secondary: Cardinal(UInt(secondary)))
         }
         return (
-            minimumIntegerDigits: Cardinal(UInt(digits.count { $0 == "0" })),
-            minimumFractionDigits: Cardinal(UInt(fraction.count { $0 == "0" })),
-            maximumFractionDigits: Cardinal(UInt(fraction.count)),
+            minimumIntegerDigits: Cardinal(UInt(zeros)),
+            minimumFractionDigits: Cardinal(UInt(fractionZeros)),
+            maximumFractionDigits: Cardinal(UInt(fraction)),
             grouping: grouping
         )
     }

@@ -13,9 +13,24 @@ extension Unicode.CLDR.Time {
 extension Unicode.CLDR.Time.Field: CaseIterable {
 
     public static var allCases: [Self] {
-        Unicode.CLDR.Time.Cycle.allCases.map(Self.hour) + [.minute, .second, .fraction]
-            + Unicode.CLDR.Time.Period.allCases.map(Self.period)
-            + Unicode.CLDR.Time.Zone.allCases.map(Self.zone)
+        let cycles = Unicode.CLDR.Time.Cycle.allCases
+        let periods = Unicode.CLDR.Time.Period.allCases
+        let zones = Unicode.CLDR.Time.Zone.allCases
+        var cases: [Self] = []
+        cases.reserveCapacity(cycles.count + 3 + periods.count + zones.count)
+        for cycle in cycles {
+            cases.append(.hour(cycle))
+        }
+        cases.append(.minute)
+        cases.append(.second)
+        cases.append(.fraction)
+        for period in periods {
+            cases.append(.period(period))
+        }
+        for zone in zones {
+            cases.append(.zone(zone))
+        }
+        return cases
     }
 }
 

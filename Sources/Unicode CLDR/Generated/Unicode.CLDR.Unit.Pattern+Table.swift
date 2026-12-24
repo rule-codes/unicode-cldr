@@ -2953,7 +2953,7 @@ extension Unicode.CLDR.Unit.Pattern {
         "o:{0} umzuzu|x:{0} umzuzu",
     ]
 
-    static func table(_ key: String) -> [Int]? {
+    static func table(_ key: String) -> InlineArray<39, Int>? {
         switch key {
         case "und": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 6, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 29, 33, 34, 35, 36]
 

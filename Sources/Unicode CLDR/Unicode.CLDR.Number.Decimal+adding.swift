@@ -6,12 +6,12 @@ extension Unicode.CLDR.Number.Decimal {
         let right = other.scaled(scale)
         guard isNegative != other.isNegative else {
             let sum = Self.sum(left, right)
-            return Self(negative: isNegative && !sum.allSatisfy { $0 == 0 }, digits: sum, point: sum.count - scale)
+            return Self(negative: isNegative && !sum.allSatisfy { $0 == 0 }, digits: Digits(sum), point: sum.count - scale)
         }
         let leftLarger = Self.compare(left, right) >= 0
         let difference = leftLarger ? Self.difference(left, right) : Self.difference(right, left)
         let negative = (leftLarger ? isNegative : other.isNegative) && !difference.allSatisfy { $0 == 0 }
-        return Self(negative: negative, digits: difference, point: difference.count - scale)
+        return Self(negative: negative, digits: Digits(difference), point: difference.count - scale)
     }
 
     public func adding(_ value: some BinaryInteger) -> Self {

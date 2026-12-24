@@ -30,50 +30,43 @@ extension Unicode.CLDR.Plural.Rule {
 extension Unicode.CLDR.Plural.Rule {
 
     public init(_ category: Unicode.CLDR.Plural.Category, parsing source: some StringProtocol) throws(Error) {
-        var tokens: [String] = []
-        var current = ""
-        for character in source {
-            if character == " " || character == "\t" {
-                if !current.isEmpty {
-                    tokens.append(current)
-                    current = ""
-                }
-            } else if "=%,".contains(character) || (character == "!" && current.isEmpty) {
-                if !current.isEmpty {
-                    tokens.append(current)
-                    current = ""
-                }
-                if character == "=", tokens.last == "!" {
-                    tokens.removeLast()
-                    tokens.append("!=")
-                } else {
-                    tokens.append(String(character))
-                }
-            } else {
-                current.append(character)
-            }
-        }
-        if !current.isEmpty {
-            tokens.append(current)
-        }
-        var index = 0
-        func next() -> String? {
-            guard index < tokens.count else {
+        var rest = Substring(source)
+        func next() -> Substring? {
+            rest = rest.drop { $0 == " " || $0 == "\t" }
+            guard let first = rest.first else {
                 return nil
             }
-            defer { index += 1 }
-            return tokens[index]
+            var end = rest.index(after: rest.startIndex)
+            if first == "!" {
+                let following = rest[end...].drop { $0 == " " || $0 == "\t" }
+                if following.first == "=" {
+                    rest = following.dropFirst()
+                    return "!="
+                }
+            } else if !"=%,".contains(first) {
+                while end < rest.endIndex, !" \t=%,".contains(rest[end]) {
+                    rest.formIndex(after: &end)
+                }
+            }
+            let token = rest[..<end]
+            rest = rest[end...]
+            return token
         }
-        func integer(_ token: String?) throws(Error) -> Cardinal {
+        func peek() -> Substring? {
+            let mark = rest
+            defer { rest = mark }
+            return next()
+        }
+        func integer(_ token: Substring?) throws(Error) -> Cardinal {
             guard let token, !token.isEmpty, token.count <= 18, token.allSatisfy({ $0.isASCII && $0.isNumber }),
                 let value = UInt(token)
             else {
-                throw .expectedNumber(token ?? "")
+                throw .expectedNumber(String(token ?? ""))
             }
             return Cardinal(value)
         }
         var condition: [[Unicode.CLDR.Plural.Relation]] = []
-        guard !tokens.isEmpty else {
+        guard peek() != nil else {
             self.init(category, source: String(source), condition: [])
             return
         }
@@ -83,7 +76,7 @@ extension Unicode.CLDR.Plural.Rule {
                 throw .unexpectedEnd
             }
             guard name.count == 1, let first = name.first, let operand = Unicode.CLDR.Plural.Operand(rawValue: first) else {
-                throw .expectedOperand(name)
+                throw .expectedOperand(String(name))
             }
             var modulus: Cardinal?
             var token = next()
@@ -95,7 +88,7 @@ extension Unicode.CLDR.Plural.Rule {
             switch token {
             case "=": comparison = .in
             case "!=": comparison = .notIn
-            default: throw .expectedComparison(token ?? "")
+            default: throw .expectedComparison(String(token ?? ""))
             }
             var ranges: [ClosedRange<Cardinal>] = []
             repeat {
@@ -104,17 +97,17 @@ extension Unicode.CLDR.Plural.Rule {
                 }
                 let bounds = item.split(separator: ".", omittingEmptySubsequences: false)
                 if bounds.count == 3, bounds[1].isEmpty {
-                    let lower = try integer(String(bounds[0]))
-                    let upper = try integer(String(bounds[2]))
+                    let lower = try integer(bounds[0])
+                    let upper = try integer(bounds[2])
                     guard lower <= upper else {
-                        throw .invalidRange(item)
+                        throw .invalidRange(String(item))
                     }
                     ranges.append(lower...upper)
                 } else {
                     let value = try integer(item)
                     ranges.append(value...value)
                 }
-            } while index < tokens.count && tokens[index] == "," && next() != nil
+            } while peek() == "," && next() != nil
             conjunction.append(Unicode.CLDR.Plural.Relation(operand, modulus: modulus, comparison, ranges))
             guard let joiner = next() else {
                 break
@@ -128,7 +121,7 @@ extension Unicode.CLDR.Plural.Rule {
                 conjunction = []
 
             default:
-                throw .unexpected(joiner)
+                throw .unexpected(String(joiner))
             }
         }
         condition.append(conjunction)
