@@ -114,8 +114,8 @@ extension Unicode.CLDR.Record {
         Self.entries(Self.row(intervals, of: Self.intervals))[skeleton.text + "/" + difference.rawValue].flatMap(Self.pattern)
     }
 
-    var intervalFallback: String {
-        Self.entries(Self.row(intervals, of: Self.intervals))["~", default: "{0} – {1}"]
+    var intervalFallback: String? {
+        Self.entries(Self.row(intervals, of: Self.intervals))["~"]
     }
 
     var currencyPattern: Unicode.CLDR.Number.Pattern {

@@ -37,6 +37,6 @@ extension Unicode.CLDR.Record {
         if let halves = interval(skeleton, difference: difference)?.halves() {
             return halves.first.format(start, self) + halves.second.format(end, self)
         }
-        return Unicode.CLDR.List.Pattern.substitute(intervalFallback, single.format(start, self), single.format(end, self))
+        return intervalFallback.map { Unicode.CLDR.List.Pattern.substitute($0, single.format(start, self), single.format(end, self)) }
     }
 }

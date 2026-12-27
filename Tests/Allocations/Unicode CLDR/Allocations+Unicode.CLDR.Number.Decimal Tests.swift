@@ -9,7 +9,7 @@
         @Test
         func `Unicode CLDR Number Decimal init from a Double`() {
             let value = 1.5
-            Self.record("Unicode.CLDR.Number.Decimal.init(_: Double)", expected: 1) {
+            Self.record("Unicode.CLDR.Number.Decimal.init(_: Double)", expected: 0) {
                 Benchmark.consume(Unicode.CLDR.Number.Decimal(value))
             }
         }
@@ -44,7 +44,7 @@
             let value = try Unicode.CLDR.Number.Decimal("-1234.5678")
             let tag = IETF.RFC.`5646`.Tag.en
             let euro = try ISO.`4217`.Code("EUR")
-            Self.record("Unicode.CLDR.Number.Decimal.formatted(currency:_:in:)", expected: 2) {
+            Self.record("Unicode.CLDR.Number.Decimal.formatted(currency:_:in:)", expected: 1) {
                 Benchmark.consume(value.formatted(currency: euro, in: tag))
             }
         }
@@ -54,7 +54,7 @@
             let value = try Unicode.CLDR.Number.Decimal("-1234.5678")
             let tag = IETF.RFC.`5646`.Tag.en
             let euro = try ISO.`4217`.Code("EUR")
-            Self.record("Unicode.CLDR.Number.Decimal.formattedParts(currency:_:in:)", expected: 2) {
+            Self.record("Unicode.CLDR.Number.Decimal.formattedParts(currency:_:in:)", expected: 1) {
                 Benchmark.consume(value.formattedParts(currency: euro, in: tag))
             }
         }

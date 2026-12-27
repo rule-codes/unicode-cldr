@@ -145,3 +145,12 @@ extension `Unicode.CLDR.Pattern Tests`.Test.`Edge Case` {
         }
     }
 }
+
+extension `Unicode.CLDR.Pattern Tests`.Test.Unit {
+
+    @Test
+    func `a weekday within a date and one that stands alone differ in Finnish`() throws {
+        let date = try ISO.`8601`.`1`.CalendarDate(year: 2026, month: 3, day: 3)
+        #expect(date.formatted(try Unicode.CLDR.Date.Pattern("EEEE cccc"), in: .fi) == "tiistaina tiistai")
+    }
+}

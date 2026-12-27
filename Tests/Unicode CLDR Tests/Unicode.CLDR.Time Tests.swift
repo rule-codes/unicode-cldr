@@ -251,3 +251,17 @@ extension `Unicode.CLDR.Time Tests` {
         #expect(Unicode.CLDR.timeFormat(skeleton: Unicode.CLDR.Time.Skeleton(skeleton), in: .en) == nil)
     }
 }
+
+extension `Unicode.CLDR.Time Tests` {
+
+    @Test
+    func `a clock the language already has keeps the style's own pattern`() {
+        #expect(Unicode.CLDR.timeFormat(.full, clock: .twentyFour, in: .ja).text == "H時mm分ss秒 zzzz")
+    }
+
+    @Test
+    func `a script without a region prefers its own hour cycle`() throws {
+        #expect(Unicode.CLDR.cycle(in: try IETF.BCP.`47`.Tag("zh-Hant")) == .h12)
+        #expect(Unicode.CLDR.cycle(in: try IETF.BCP.`47`.Tag("zh-Hans")) == .h23)
+    }
+}

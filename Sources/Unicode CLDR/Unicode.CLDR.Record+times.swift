@@ -16,10 +16,7 @@ extension Unicode.CLDR.Record {
         let half = hour < 12 ? "am" : "pm"
         var candidates: [String] = []
         if period != .half, reading.isOnTheHour, hour % 12 == 0 {
-            let exact = hour == 0 ? "midnight" : "noon"
-            if period == .halfWithNoon || rule[exact] != nil {
-                candidates.append(exact)
-            }
+            candidates.append(hour == 0 ? "midnight" : "noon")
         }
         if period == .flexible {
             for start in stride(from: hour, through: 0, by: -1) {
@@ -35,6 +32,10 @@ extension Unicode.CLDR.Record {
                 return name
             }
         }
-        return names[half + suffix] ?? names[half, default: half]
+        var name = half
+        if let found = names[half + suffix] ?? names[half] {
+            name = found
+        }
+        return name
     }
 }

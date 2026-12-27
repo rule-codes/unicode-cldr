@@ -28,10 +28,7 @@ extension Unicode.CLDR.Resolution {
                 subtag.allSatisfy({ $0.isASCII && $0.isLetter })
             {
                 script = subtag.prefix(1).uppercased() + subtag.dropFirst().lowercased()
-            } else if region == nil, variants.isEmpty,
-                (subtag.count == 2 && subtag.allSatisfy({ $0.isASCII && $0.isLetter }))
-                    || (subtag.count == 3 && subtag.allSatisfy({ $0.isASCII && $0.isNumber }))
-            {
+            } else if region == nil, variants.isEmpty, subtag.count == 2, subtag.allSatisfy({ $0.isASCII && $0.isLetter }) {
                 region = subtag.uppercased()
             } else {
                 variants += "-"

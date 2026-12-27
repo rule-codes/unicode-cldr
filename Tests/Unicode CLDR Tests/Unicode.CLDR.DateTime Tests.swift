@@ -89,3 +89,15 @@ extension `Unicode.CLDR.DateTime Tests` {
         #expect(Unicode.CLDR.dateTimeFormat(skeleton: Unicode.CLDR.DateTime.Skeleton(skeleton), in: .en) == nil)
     }
 }
+
+extension `Unicode.CLDR.DateTime Tests` {
+
+    @Test(arguments: [
+        ("es", "yMMMMEdjm", "sáb, 1 de enero de 2000, 15:00"), ("es", "yMMMMdjm", "1 de enero de 2000 a las 15:00"),
+        ("ca", "yMMMdjm", "1 de gen. del 2000, 15:00"), ("ca", "yMdjm", "1/1/2000 15:00"),
+    ])
+    func `the length of the date in a skeleton chooses the words that join it to the time`(tag: String, skeleton: String, text: String) throws {
+        let value = try Self.value(15)
+        #expect(value.formatted(skeleton: Unicode.CLDR.DateTime.Skeleton(skeleton), joint: .atTime, in: try IETF.BCP.`47`.Tag(tag)) == text)
+    }
+}

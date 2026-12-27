@@ -6,9 +6,9 @@
 
     extension Allocations {
         @Test
-        func `a currency pattern holds one array for its prefix`() {
+        func `a currency pattern allocates nothing`() {
             let tag = IETF.RFC.`5646`.Tag.aa
-            Self.record("Unicode.CLDR.currencyPattern(in:)", expected: 1) {
+            Self.record("Unicode.CLDR.currencyPattern(in:)", expected: 0) {
                 Benchmark.consume(Unicode.CLDR.currencyPattern(in: tag))
             }
         }
