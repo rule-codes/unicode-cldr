@@ -27,6 +27,12 @@ extension Unicode.CLDR.Number.Data {
     }
 
     func localized(_ text: String) -> String {
-        String(text.utf8.flatMap { digits.dropFirst(Int($0 &- 48)).prefix(1) })
+        var localized = ""
+        for byte in text.utf8 {
+            if let digit = digits.dropFirst(Int(byte &- 48)).first {
+                localized.append(digit)
+            }
+        }
+        return localized
     }
 }

@@ -1,28 +1,28 @@
 [
   {
     "place": "Sources/Unicode CLDR/Unicode.CLDR.Number.Data.swift digit index",
-    "digest": "a9cfaf0ef20f4686-0cf8107916191d40",
+    "digest": "a9cfaf0ef20f4686-dd1f1ec6f51f387e",
     "claim": "safe",
     "reason": "The value is a digit of a Decimal.Digits, 0 to 9: Digits.append only gets a remainder of ten or, in Decimal.digit(in:), a byte from 48 to 57 less 48, and Digits.digit(at:) gives 0 past the end. Each Number.Data in Record.numbers has ten digits, and formattedParts(currency:_:in:) hands on those same digits.",
     "writer": 9881
   },
   {
     "place": "Sources/Unicode CLDR/Unicode.CLDR.Number.Decimal.Digits.swift popLast index",
-    "digest": "7db096ed49e9500a-858f32d02ce54bbe",
+    "digest": "7db096ed49e9500a-d617daa977201ae6",
     "claim": "safe",
     "reason": "used is at most 24, the count of inline: append adds one to it only under `used < inline.count`, and popLast only lowers it. `guard used > 0` keeps the index from going below 0.",
     "writer": 9881
   },
   {
     "place": "Sources/Unicode CLDR/Unicode.CLDR.Number.Decimal.swift init arithmetic",
-    "digest": "065d335034ebef32-b828d61794774232",
+    "digest": "065d335034ebef32-a418225c08a0d8ba",
     "claim": "safe",
     "reason": "The loop runs only while `UInt64(exactly: magnitude) == nil`, so the magnitude is above UInt64.max and its type holds the literal 10, which is not zero.",
     "writer": 9881
   },
   {
     "place": "Sources/Unicode CLDR/Unicode.CLDR.Number.Decimal.swift init arithmetic",
-    "digest": "0b922034921da58b-b828d61794774232",
+    "digest": "0b922034921da58b-a418225c08a0d8ba",
     "claim": "safe",
     "reason": "The loop runs only while `UInt64(exactly: magnitude) == nil`, so the magnitude is above UInt64.max and its type holds the literal 10, which is not zero.",
     "writer": 9881
