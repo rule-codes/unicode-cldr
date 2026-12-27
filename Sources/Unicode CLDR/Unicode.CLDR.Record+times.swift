@@ -1,16 +1,17 @@
 extension Unicode.CLDR.Record {
 
     var zone: Unicode.CLDR.Time.Zone.Data {
-        Unicode.CLDR.Time.Zone.Data(Self.zones[zones])
+        Self.row(zones, of: Self.zones)
     }
 
-    func joint(_ joint: Unicode.CLDR.DateTime.Joint, _ style: Unicode.CLDR.Date.Style) -> Substring {
-        Self.joints[joints].split(separator: "\n")[(joint == .atTime ? 0 : 4) + style.row]
+    func joint(_ joint: Unicode.CLDR.DateTime.Joint, _ style: Unicode.CLDR.Date.Style) -> String {
+        let kinds = Self.row(joints, of: Self.joints)
+        return joint == .atTime ? kinds[0][style] : kinds[1][style]
     }
 
     func period(_ period: Unicode.CLDR.Time.Period, at reading: Unicode.CLDR.Time.Reading, width: Int) -> String {
-        let names = Self.entries(Self.periods[periods])
-        let rule = Self.entries(Self.periodRules[periodRules])
+        let names = Self.entries(Self.row(periods, of: Self.periods))
+        let rule = Self.entries(Self.row(periodRules, of: Self.periodRules))
         let hour = reading.hour % 24
         let half = hour < 12 ? "am" : "pm"
         var candidates: [String] = []
@@ -20,8 +21,13 @@ extension Unicode.CLDR.Record {
                 candidates.append(exact)
             }
         }
-        if period == .flexible, let name = (0...hour).reversed().lazy.compactMap({ rule[String($0)] }).first {
-            candidates.append(name)
+        if period == .flexible {
+            for start in stride(from: hour, through: 0, by: -1) {
+                if let name = rule[String(start)] {
+                    candidates.append(name)
+                    break
+                }
+            }
         }
         let suffix = width == 4 ? "/wide" : width == 5 ? "/narrow" : ""
         for candidate in candidates {
@@ -29,6 +35,6 @@ extension Unicode.CLDR.Record {
                 return name
             }
         }
-        return names[half + suffix] ?? names[half] ?? half
+        return names[half + suffix] ?? names[half, default: half]
     }
 }

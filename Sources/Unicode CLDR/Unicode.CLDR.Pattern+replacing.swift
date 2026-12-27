@@ -9,16 +9,20 @@ extension Unicode.CLDR.Pattern {
     }
 
     func adding(fraction digits: Int, after decimal: String) -> Self? {
-        guard let fraction = Field(letter: "S") else {
-            return nil
-        }
         let split = elements.lastIndex { element in
             if case .field(let field, _) = element { field.letter == "s" } else { false }
         }
-        guard let split else {
+        guard let split, let fraction = Field(letter: "S") else {
             return nil
         }
-        return Self(elements: elements[...split] + [.literal(decimal), .field(fraction, digits)] + elements[(split + 1)...])
+        var result: [Element] = []
+        for (index, element) in elements.enumerated() {
+            result.append(element)
+            if index == split {
+                result += [.literal(decimal), .field(fraction, digits)]
+            }
+        }
+        return Self(elements: result)
     }
 }
 

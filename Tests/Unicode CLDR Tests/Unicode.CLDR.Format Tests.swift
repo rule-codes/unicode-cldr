@@ -102,3 +102,52 @@ extension `Unicode.CLDR.Format Tests`.Currency {
         #expect(Unicode.CLDR.currencySymbol(try ISO.`4217`.Code("EUR"), in: .nl) == "€")
     }
 }
+
+extension `Unicode.CLDR.Format Tests`.Interval {
+
+    @Test
+    func `a skeleton the locale does not hold gives no interval`() throws {
+        let start = try `Unicode.CLDR.Format Tests`.date(2027, 5, 3)
+        let end = try `Unicode.CLDR.Format Tests`.date(2027, 5, 9)
+        #expect(start.formatted(through: end, skeleton: "yyyyQQQ", in: .nl) == nil)
+    }
+
+    @Test
+    func `an interval pattern that repeats no field is not split and both dates are written in full`() throws {
+        let start = try `Unicode.CLDR.Format Tests`.date(2027, 5, 3)
+        let end = try `Unicode.CLDR.Format Tests`.date(2027, 6, 9)
+        let persian = try IETF.BCP.`47`.Tag("fa")
+        let first = try #require(start.formatted(skeleton: "GyMMM", in: persian))
+        let last = try #require(end.formatted(skeleton: "GyMMM", in: persian))
+        #expect(start.formatted(through: end, skeleton: "GyMMM", in: persian) == "\(first) تا \(last)")
+    }
+}
+
+extension `Unicode.CLDR.Format Tests`.Skeleton {
+
+    @Test
+    func `a full month takes the place of a short one, and a numbered month stays`() throws {
+        let date = try `Unicode.CLDR.Format Tests`.date(2027, 5, 3)
+        #expect(date.formatted(skeleton: .MMMM, in: .en) == "May")
+        #expect(Unicode.CLDR.dateFormat(skeleton: .MMMM, in: .en)?.text == "LLLL")
+        #expect(date.formatted(skeleton: .MMMM, in: .ja) == "5月")
+    }
+}
+
+extension `Unicode.CLDR.Format Tests`.Currency {
+
+    @Test
+    func `every generated currency pattern is the parse of its text`() throws {
+        for identifier in Unicode.CLDR.identifiers {
+            let pattern = Unicode.CLDR.currencyPattern(in: try IETF.BCP.`47`.Tag(identifier))
+            #expect(try Unicode.CLDR.Number.Pattern(pattern.text) == pattern)
+            #expect(pattern.positive.prefix.contains(.currency) || pattern.positive.suffix.contains(.currency))
+        }
+    }
+
+    @Test
+    func `the first and the last symbol of a locale's list are found`() throws {
+        #expect(Unicode.CLDR.currencySymbol(try ISO.`4217`.Code("AUD"), in: .en) == "A$")
+        #expect(Unicode.CLDR.currencySymbol(try ISO.`4217`.Code("ZAR"), in: try IETF.BCP.`47`.Tag("zu")) == "R")
+    }
+}

@@ -21,10 +21,24 @@ extension Unicode.CLDR {
 extension Unicode.CLDR.Month {
 
     public init(_ date: ISO.`8601`.`1`.CalendarDate) {
-        self = Self.allCases[date.month - 1]
+        self =
+            switch date.month {
+            case 1: .january
+            case 2: .february
+            case 3: .march
+            case 4: .april
+            case 5: .may
+            case 6: .june
+            case 7: .july
+            case 8: .august
+            case 9: .september
+            case 10: .october
+            case 11: .november
+            default: .december
+            }
     }
 
     var offset: Int {
-        self.rawValue - 1
+        rawValue &- 1
     }
 }

@@ -86,3 +86,39 @@ extension `Unicode.CLDR Tests`.Test.`Edge Case` {
         #expect(Unicode.CLDR.months(.wide, in: frisian)[.march] == "M03")
     }
 }
+
+extension `Unicode.CLDR Tests`.Test.Unit {
+
+    @Test
+    func `every locale has a value for each question`() throws {
+        let start = try ISO.`8601`.`1`.CalendarDate(year: 2026, month: 1, day: 31)
+        let end = try ISO.`8601`.`1`.CalendarDate(year: 2026, month: 12, day: 5)
+        let time = try ISO.`8601`.`1`.Time(hour: 12, minute: 30, offset: .utc)
+        let pattern = try Unicode.CLDR.Time.Pattern("B zzzz")
+        for identifier in Unicode.CLDR.identifiers {
+            let tag = try IETF.BCP.`47`.Tag(identifier)
+            for context in [Unicode.CLDR.Context.format, .standAlone] {
+                for width in Unicode.CLDR.Months.Width.allCases {
+                    #expect(Unicode.CLDR.months(width, in: tag, context: context).names.count == 12)
+                }
+                for width in Unicode.CLDR.Days.Width.allCases {
+                    #expect(Unicode.CLDR.days(width, in: tag, context: context).names.count == 7)
+                }
+            }
+            for width in Unicode.CLDR.List.Width.allCases {
+                for kind in Unicode.CLDR.List.Kind.allCases {
+                    #expect(Unicode.CLDR.list(["A", "B"], kind, width, in: tag).contains("A"))
+                }
+                #expect(!Unicode.CLDR.digits(in: tag).isEmpty)
+            }
+            for width in Unicode.CLDR.Unit.Width.allCases {
+                for unit in Unicode.CLDR.Unit.Duration.allCases {
+                    #expect(!Unicode.CLDR.unitPattern(unit, width, in: tag).other.isEmpty)
+                }
+            }
+            #expect(start.formatted(through: end, skeleton: .yMMMd, in: tag) != nil)
+            #expect(!time.formatted(pattern, in: tag).isEmpty)
+            #expect(time.formatted(skeleton: .jm, in: tag) != nil)
+        }
+    }
+}

@@ -47,3 +47,38 @@ extension `Unicode.CLDR.Unit Tests`.Test.`Edge Case` {
         #expect(Unicode.CLDR.unit(2, .day, in: try IETF.BCP.`47`.Tag("nl-BE")) == "2 dagen")
     }
 }
+
+extension `Unicode.CLDR.Unit Tests`.Test.Unit {
+
+    @Test(arguments: [
+        (Unicode.CLDR.Unit.Duration.century, "3 centuries", "3 c", "3c"), (.decade, "3 decades", "3 dec", "3dec"),
+        (.year, "3 years", "3 yrs", "3y"), (.quarter, "3 quarters", "3 qtrs", "3q"), (.month, "3 months", "3 mths", "3m"),
+        (.week, "3 weeks", "3 wks", "3w"), (.day, "3 days", "3 days", "3d"), (.hour, "3 hours", "3 hr", "3h"),
+        (.minute, "3 minutes", "3 min", "3m"), (.second, "3 seconds", "3 sec", "3s"), (.millisecond, "3 milliseconds", "3 ms", "3ms"),
+        (.microsecond, "3 microseconds", "3 μs", "3μs"), (.nanosecond, "3 nanoseconds", "3 ns", "3ns"),
+    ])
+    func `each unit has its own words in each width`(unit: Unicode.CLDR.Unit.Duration, long: String, short: String, narrow: String) {
+        #expect(Unicode.CLDR.unit(3, unit, .long, in: .en) == long)
+        #expect(Unicode.CLDR.unit(3, unit, .short, in: .en) == short)
+        #expect(Unicode.CLDR.unit(3, unit, .narrow, in: .en) == narrow)
+    }
+
+    @Test
+    func `a language with six plural forms gives each its own words`() {
+        let days = Unicode.CLDR.unitPattern(.day, in: .ar)
+        #expect(days[.zero] == "{0} يوم")
+        #expect(days[.one] == "يوم")
+        #expect(days[.two] == "يومان")
+        #expect(days[.few] == "{0} أيام")
+        #expect(days[.many] == "{0} يومًا")
+        #expect(days[.other] == "{0} يوم")
+    }
+}
+
+extension `Unicode.CLDR.Unit Tests`.Test.`Edge Case` {
+
+    @Test
+    func `a language without data takes the words of root`() throws {
+        #expect(Unicode.CLDR.unit(3, .day, in: try IETF.BCP.`47`.Tag("tlh")) == "3 days")
+    }
+}

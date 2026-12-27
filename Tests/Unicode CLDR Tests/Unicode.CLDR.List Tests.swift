@@ -55,3 +55,17 @@ extension `Unicode.CLDR.List Tests`.Test.`Edge Case` {
         #expect(Unicode.CLDR.list(["A", "B"], in: try IETF.BCP.`47`.Tag("nl-BE")) == "A en B")
     }
 }
+
+extension `Unicode.CLDR.List Tests`.Test.`Edge Case` {
+
+    @Test
+    func `a language without data takes the pattern of root`() throws {
+        #expect(Unicode.CLDR.list(["A", "B", "C"], in: try IETF.BCP.`47`.Tag("tlh")) == "A, B, C")
+    }
+
+    @Test
+    func `a brace that opens no placeholder is text`() {
+        let pattern = Unicode.CLDR.List.Pattern(start: "", middle: "", end: "", two: "{0} {x} {1}")
+        #expect(pattern.format(["A", "B"]) == "A {x} B")
+    }
+}

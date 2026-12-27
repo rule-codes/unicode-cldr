@@ -20,21 +20,19 @@ extension Unicode.CLDR.Pattern {
                 literal = ""
             }
         }
-        while let character = rest.first {
-            rest.removeFirst()
+        while let character = rest.popFirst() {
             if character == "'" {
                 if rest.first == "'" {
                     literal.append("'")
-                    rest.removeFirst()
+                    rest = rest.dropFirst()
                     continue
                 }
                 var closed = false
-                while let quoted = rest.first {
-                    rest.removeFirst()
+                while let quoted = rest.popFirst() {
                     if quoted == "'" {
                         if rest.first == "'" {
                             literal.append("'")
-                            rest.removeFirst()
+                            rest = rest.dropFirst()
                             continue
                         }
                         closed = true
@@ -48,7 +46,7 @@ extension Unicode.CLDR.Pattern {
             } else if character.isASCII, character.isLetter {
                 var width = 1
                 while rest.first == character {
-                    rest.removeFirst()
+                    rest = rest.dropFirst()
                     width += 1
                 }
                 guard let field = Field(letter: character) else {

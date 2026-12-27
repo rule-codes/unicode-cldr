@@ -103,3 +103,45 @@ extension `Unicode.CLDR.Pattern Tests`.Test.`Edge Case` {
         }
     }
 }
+
+extension `Unicode.CLDR.Pattern Tests`.Test.Unit {
+
+    @Test
+    func `each month of a date has its own name`() throws {
+        let pattern = try Unicode.CLDR.Date.Pattern("MMMM")
+        let names = try (1...12).map { try ISO.`8601`.`1`.CalendarDate(year: 2026, month: $0, day: 1).formatted(pattern, in: .en) }
+        #expect(
+            names == [
+                "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December",
+            ]
+        )
+    }
+
+    @Test
+    func `each width and context of a month and a weekday has its own names`() throws {
+        let date = try ISO.`8601`.`1`.CalendarDate(year: 2026, month: 3, day: 3)
+        let pattern = try Unicode.CLDR.Date.Pattern("MMM|MMMM|MMMMM|LLL|LLLL|LLLLL|EEE|EEEE|EEEEE|EEEEEE|ccc|cccc|ccccc|cccccc")
+        #expect(
+            date.formatted(pattern, in: try IETF.BCP.`47`.Tag("ca"))
+                == "de març|de març|MÇ|març|març|MÇ|dt.|dimarts|dt.|dt.|dt.|dimarts|dt.|dt."
+        )
+    }
+
+    @Test
+    func `the first and the last year of the calendar keep their number`() throws {
+        let pattern = try Unicode.CLDR.Date.Pattern("y yy G")
+        #expect(try ISO.`8601`.`1`.CalendarDate(year: 1, month: 1, day: 1).formatted(pattern, in: .en) == "1 01 AD")
+        #expect(try ISO.`8601`.`1`.CalendarDate(year: 0, month: 1, day: 1).formatted(pattern, in: .en) == "1 01 BC")
+        #expect(try ISO.`8601`.`1`.CalendarDate(year: 9999, month: 1, day: 1).formatted(pattern, in: .en) == "9999 99 AD")
+    }
+}
+
+extension `Unicode.CLDR.Pattern Tests`.Test.`Edge Case` {
+
+    @Test
+    func `a letter that is no field of a date or a time is refused`() {
+        #expect(throws: Unicode.CLDR.DateTime.Pattern.Error.unsupportedField("Q", 1)) {
+            try Unicode.CLDR.DateTime.Pattern("y Q")
+        }
+    }
+}

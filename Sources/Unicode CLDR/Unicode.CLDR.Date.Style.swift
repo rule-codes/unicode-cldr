@@ -7,15 +7,3 @@ extension Unicode.CLDR.Date {
         case short
     }
 }
-
-extension Unicode.CLDR.Date.Style {
-
-    var row: Int {
-        switch self {
-        case .full: 0
-        case .long: 1
-        case .medium: 2
-        case .short: 3
-        }
-    }
-}

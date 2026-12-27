@@ -14,7 +14,8 @@ extension Unicode.CLDR.Time.Field {
 
     static func fraction(_ nanoseconds: Int, digits: Int) -> String {
         let text = String(nanoseconds)
-        let nine = String(repeating: "0", count: 9 - text.count) + text
-        return nine.prefix(digits) + String(repeating: "0", count: max(0, digits - 9))
+        let missing = 9 &- text.count
+        let nine = missing > 0 ? String(repeating: "0", count: missing) + text : text
+        return digits > 9 ? nine + String(repeating: "0", count: digits - 9) : String(nine.prefix(max(0, digits)))
     }
 }

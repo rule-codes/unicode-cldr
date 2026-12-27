@@ -20,9 +20,9 @@ extension Unicode.CLDR.Time.Cycle {
     func hour(_ hour: Int) -> Int {
         switch self {
         case .h11: hour % 12
-        case .h12: (hour + 11) % 12 + 1
+        case .h12: hour % 12 == 0 ? 12 : hour % 12
         case .h23: hour % 24
-        case .h24: (hour + 23) % 24 + 1
+        case .h24: hour % 24 == 0 ? 24 : hour % 24
         }
     }
 }

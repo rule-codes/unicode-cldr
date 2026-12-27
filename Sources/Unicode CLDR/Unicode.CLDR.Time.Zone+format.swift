@@ -20,7 +20,7 @@ extension Unicode.CLDR.Time.Zone {
         if isZulu, offset == .utc {
             return "Z"
         }
-        let minutes = Int(offset.seconds.magnitude) / 60
+        let minutes = offset.minutes
         let hour = (offset.seconds < 0 ? "-" : "+") + padded(minutes / 60)
         if width == 1, minutes % 60 == 0 {
             return hour

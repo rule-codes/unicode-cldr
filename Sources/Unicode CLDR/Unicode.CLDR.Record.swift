@@ -36,74 +36,69 @@ extension Unicode.CLDR {
 
 extension Unicode.CLDR.Record {
 
-    init(row: Int) {
-        let start = row * 29
-        self.init(
-            months: InlineArray { Self.rows[start + $0] },
-            days: InlineArray { Self.rows[start + 6 + $0] },
-            eras: InlineArray { Self.rows[start + 14 + $0] },
-            dates: Self.rows[start + 17],
-            numbers: Self.rows[start + 18],
-            skeletons: Self.rows[start + 19],
-            intervals: Self.rows[start + 20],
-            currency: Self.rows[start + 21],
-            direction: Self.rows[start + 22] == 0 ? .leftToRight : .rightToLeft,
-            times: Self.rows[start + 23],
-            joints: Self.rows[start + 24],
-            clocks: Self.rows[start + 25],
-            periods: Self.rows[start + 26],
-            periodRules: Self.rows[start + 27],
-            zones: Self.rows[start + 28]
-        )
+    static func row<Row>(_ number: Int, of table: [Row]) -> Row {
+        table[number]
     }
 }
 
 extension Unicode.CLDR.Record {
 
     func months(_ width: Unicode.CLDR.Months.Width, _ context: Unicode.CLDR.Context) -> Unicode.CLDR.Months {
-        let offset: Int =
-            switch width {
-            case .abbreviated: 0
-            case .narrow: 1
-            case .wide: 2
+        let number =
+            switch (context, width) {
+            case (.format, .abbreviated): months[0]
+            case (.format, .narrow): months[1]
+            case (.format, .wide): months[2]
+            case (.standAlone, .abbreviated): months[3]
+            case (.standAlone, .narrow): months[4]
+            case (.standAlone, .wide): months[5]
             }
-        let base = context == .format ? 0 : 3
-        return Unicode.CLDR.Months(names: Self.names[months[base + offset]])
+        return Unicode.CLDR.Months(names: Self.row(number, of: Self.months))
     }
 
     func days(_ width: Unicode.CLDR.Days.Width, _ context: Unicode.CLDR.Context) -> Unicode.CLDR.Days {
-        let offset: Int =
-            switch width {
-            case .abbreviated: 0
-            case .narrow: 1
-            case .short: 2
-            case .wide: 3
+        let number =
+            switch (context, width) {
+            case (.format, .abbreviated): days[0]
+            case (.format, .narrow): days[1]
+            case (.format, .short): days[2]
+            case (.format, .wide): days[3]
+            case (.standAlone, .abbreviated): days[4]
+            case (.standAlone, .narrow): days[5]
+            case (.standAlone, .short): days[6]
+            case (.standAlone, .wide): days[7]
             }
-        let base = context == .format ? 0 : 4
-        return Unicode.CLDR.Days(names: Self.names[days[base + offset]])
+        return Unicode.CLDR.Days(names: Self.row(number, of: Self.days))
     }
 
-    func eras(_ width: Unicode.CLDR.Months.Width) -> [String] {
-        switch width {
-        case .abbreviated: Self.names[eras[0]]
-        case .wide: Self.names[eras[1]]
-        case .narrow: Self.names[eras[2]]
-        }
+    func era(_ width: Unicode.CLDR.Months.Width, ofYear year: Int) -> String {
+        let number =
+            switch width {
+            case .abbreviated: eras[0]
+            case .wide: eras[1]
+            case .narrow: eras[2]
+            }
+        let names = Self.row(number, of: Self.eras)
+        return year >= 1 ? names[1] : names[0]
     }
 
     func date(_ style: Unicode.CLDR.Date.Style) -> Unicode.CLDR.Date.Pattern {
-        Self.dates[dates][style.row]
+        Self.row(dates, of: Self.dates)[style]
+    }
+
+    func time(_ style: Unicode.CLDR.Time.Style) -> Unicode.CLDR.Time.Pattern {
+        Self.row(times, of: Self.times)[style]
     }
 
     var number: Unicode.CLDR.Number.Data {
-        Self.numbers[numbers]
+        Self.row(numbers, of: Self.numbers)
     }
 }
 
 extension Unicode.CLDR.Record {
 
     func skeleton(_ skeleton: Unicode.CLDR.Date.Skeleton) -> Unicode.CLDR.Date.Pattern? {
-        let entries = Self.entries(Self.skeletons[skeletons])
+        let entries = Self.entries(Self.row(skeletons, of: Self.skeletons))
         if let text = entries[skeleton.text] {
             return Self.pattern(text)
         }
@@ -116,32 +111,23 @@ extension Unicode.CLDR.Record {
     }
 
     func interval(_ skeleton: Unicode.CLDR.Date.Skeleton, difference: Unicode.CLDR.Date.Difference) -> Unicode.CLDR.Date.Pattern? {
-        Self.entries(Self.intervals[intervals])[skeleton.text + "/" + difference.rawValue].flatMap(Self.pattern)
+        Self.entries(Self.row(intervals, of: Self.intervals))[skeleton.text + "/" + difference.rawValue].flatMap(Self.pattern)
     }
 
     var intervalFallback: String {
-        guard let fallback = Self.entries(Self.intervals[intervals])["~"] else {
-            return "{0} – {1}"
-        }
-        return fallback
+        Self.entries(Self.row(intervals, of: Self.intervals))["~", default: "{0} – {1}"]
     }
 
     var currencyPattern: Unicode.CLDR.Number.Pattern {
-        let line = Self.currencies[currency].prefix { $0 != "\n" }
-        do throws(Unicode.CLDR.Number.Pattern.Error) {
-            return try Unicode.CLDR.Number.Pattern(line)
-        } catch {
-            return number.pattern
-        }
+        Self.row(currency, of: Self.currencies).pattern
     }
 
     func currencySymbol(_ code: String) -> String? {
-        var rest = Self.currencies[currency].drop { $0 != "\n" }.dropFirst()
+        var rest = Substring(Self.row(currency, of: Self.currencies).symbols)
         while !rest.isEmpty {
-            let line = rest.prefix { $0 != "\n" }
-            rest = rest[line.endIndex...].dropFirst()
-            if let equals = line.firstIndex(of: "="), line[..<equals] == code {
-                return String(line[line.index(after: equals)...])
+            var symbol = rest.removeField(before: "\n")
+            if symbol.removeField(before: "=") == code {
+                return String(symbol)
             }
         }
         return nil
@@ -157,10 +143,11 @@ extension Unicode.CLDR.Record {
 
     static func entries(_ encoded: String) -> [String: String] {
         var result: [String: String] = [:]
-        for line in encoded.split(separator: "\n") {
-            if let equals = line.firstIndex(of: "=") {
-                result[String(line[..<equals])] = String(line[line.index(after: equals)...])
-            }
+        var rest = Substring(encoded)
+        while !rest.isEmpty {
+            var value = rest.removeField(before: "\n")
+            let key = value.removeField(before: "=")
+            result[String(key)] = String(value)
         }
         return result
     }

@@ -2,7 +2,7 @@ extension Unicode.CLDR.Resolution {
 
     var cycle: Unicode.CLDR.Time.Cycle {
         var rest = Substring(first)
-        let language = String(Self.subtag(&rest) ?? "")
+        let language = String(rest.removeField(before: "-"))
         var script: Substring?
         var region: Substring?
         while let subtag = Self.subtag(&rest) {

@@ -2,10 +2,14 @@ extension Unicode.CLDR.Resolution {
 
     func time(_ style: Unicode.CLDR.Time.Style, _ clock: Unicode.CLDR.Time.Clock?) -> Unicode.CLDR.Time.Pattern {
         let record = record
-        let pattern = Unicode.CLDR.Record.times[record.times][style.row]
-        guard let clock, pattern.clock != clock else {
+        let pattern = record.time(style)
+        guard let clock, pattern.clock != clock, let other = time(style, on: clock) else {
             return pattern
         }
+        return other
+    }
+
+    private func time(_ style: Unicode.CLDR.Time.Style, on clock: Unicode.CLDR.Time.Clock) -> Unicode.CLDR.Time.Pattern? {
         let fields =
             switch style {
             case .full: "mszzzz"
@@ -13,7 +17,7 @@ extension Unicode.CLDR.Resolution {
             case .medium: "ms"
             case .short: "m"
             }
-        return time(Unicode.CLDR.Time.Skeleton(clock.letter + fields)) ?? pattern
+        return time(Unicode.CLDR.Time.Skeleton(clock.letter + fields))
     }
 
     func time(_ skeleton: Unicode.CLDR.Time.Skeleton) -> Unicode.CLDR.Time.Pattern? {
@@ -26,7 +30,7 @@ extension Unicode.CLDR.Resolution {
         let fraction = text.dropFirst(base.count).prefix { $0 == "S" }
         let zone = String(text.dropFirst(base.count + fraction.count))
         let record = record
-        let entries = Unicode.CLDR.Record.entries(Unicode.CLDR.Record.clocks[record.clocks])
+        let entries = Unicode.CLDR.Record.entries(Unicode.CLDR.Record.row(record.clocks, of: Unicode.CLDR.Record.clocks))
         let pattern: Unicode.CLDR.Pattern<Field>?
         if let exact = entries[base + zone] {
             pattern = Unicode.CLDR.Record.pattern(exact)
@@ -54,12 +58,11 @@ extension Unicode.CLDR.Resolution {
     func joined(
         _ date: Unicode.CLDR.Date.Pattern,
         _ time: Unicode.CLDR.Time.Pattern,
-        _ joint: Substring
+        _ joint: String
     ) -> Unicode.CLDR.DateTime.Pattern {
         let time = time.map(Unicode.CLDR.DateTime.Field.time).elements
         let date = date.map(Unicode.CLDR.DateTime.Field.date).elements
         return Unicode.CLDR.Pattern.filling(joint, time, date)
-            ?? Unicode.CLDR.Pattern(elements: date + [.literal(" ")] + time)
     }
 
     func dateTime(

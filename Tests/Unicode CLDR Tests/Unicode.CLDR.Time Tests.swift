@@ -222,3 +222,32 @@ extension `Unicode.CLDR.Time Tests` {
         #expect(Unicode.CLDR.timeFormat(skeleton: Unicode.CLDR.Time.Skeleton(skeleton), in: .en) == nil)
     }
 }
+
+extension `Unicode.CLDR.Time Tests` {
+
+    @Test
+    func `a language without a name for noon writes the half of the day`() throws {
+        #expect(try Self.time(Self.noon).formatted(Self.pattern("b bbbb bbbbb"), in: .nl) == "p.m. p.m. p.m.")
+    }
+
+    @Test
+    func `a name without a wide form of its own is written the same in the wide form`() throws {
+        #expect(try Self.time(Self.noon).formatted(Self.pattern("b bbbb"), in: .en) == "noon noon")
+    }
+
+    @Test
+    func `a fraction of nine digits is written whole`() throws {
+        let time = try Self.time((8, 50, 7), nanoseconds: 123_456_789)
+        #expect(time.formatted(try Self.pattern("SSSSSSSS SSSSSSSSS SSSSSSSSSS"), in: .en) == "12345678 123456789 1234567890")
+    }
+
+    @Test(arguments: [("en", "h:mm B z"), ("ja", "BK:mm z"), ("hr", "h:mm B (z)"), ("my", "z B h:mm")])
+    func `a zone joins a time the locale holds without one`(tag: String, text: String) throws {
+        #expect(Unicode.CLDR.timeFormat(skeleton: "Bhmz", in: try IETF.BCP.`47`.Tag(tag))?.text == text)
+    }
+
+    @Test(arguments: ["mz", "jmzzzzz", "jmzv", "jSSS"])
+    func `a time or a zone the locale does not hold gives nothing`(skeleton: String) {
+        #expect(Unicode.CLDR.timeFormat(skeleton: Unicode.CLDR.Time.Skeleton(skeleton), in: .en) == nil)
+    }
+}

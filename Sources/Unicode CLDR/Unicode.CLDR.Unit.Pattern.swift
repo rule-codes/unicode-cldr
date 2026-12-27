@@ -41,8 +41,10 @@ extension Unicode.CLDR.Unit.Pattern {
 
     init(encoded: String) {
         var forms: [Character: String] = [:]
-        for form in encoded.split(separator: "|", omittingEmptySubsequences: false) {
-            forms[form[form.startIndex]] = String(form.dropFirst(2))
+        for form in encoded.split(separator: "|") {
+            if let category = form.first {
+                forms[category] = String(form.dropFirst(2))
+            }
         }
         var other = "{0}"
         if let form = forms["x"] {

@@ -1424,8 +1424,6 @@ extension Unicode.CLDR.Plural.Rules {
                 ),
             ])
 
-        case "und": Unicode.CLDR.Plural.Rules([])
-
         case "ur":
             Unicode.CLDR.Plural.Rules([
                 Unicode.CLDR.Plural.Rule(
@@ -1945,8 +1943,6 @@ extension Unicode.CLDR.Plural.Rules {
                     condition: [[Unicode.CLDR.Plural.Relation(.n, modulus: 10, .in, [3...3]), Unicode.CLDR.Plural.Relation(.n, modulus: 100, .notIn, [13...13])]]
                 )
             ])
-
-        case "und": Unicode.CLDR.Plural.Rules([])
 
         case "ur": Unicode.CLDR.Plural.Rules([])
 

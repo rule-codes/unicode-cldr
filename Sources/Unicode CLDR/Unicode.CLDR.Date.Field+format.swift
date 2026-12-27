@@ -6,11 +6,10 @@ extension Unicode.CLDR.Date.Field {
         let number = record.number
         switch self {
         case .era:
-            let names = record.eras(width == 4 ? .wide : width == 5 ? .narrow : .abbreviated)
-            return names[date.year >= 1 ? 1 : 0]
+            return record.era(width == 4 ? .wide : width == 5 ? .narrow : .abbreviated, ofYear: date.year)
 
         case .year:
-            let year = date.year >= 1 ? date.year : 1 - date.year
+            let year = date.year >= 1 ? date.year : 1 &- date.year
             return width == 2
                 ? number.localized(year % 100, minimumDigits: 2) : number.localized(year, minimumDigits: width)
 
