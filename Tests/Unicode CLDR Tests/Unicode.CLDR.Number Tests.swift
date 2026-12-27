@@ -192,6 +192,15 @@ extension `Unicode.CLDR.Number Tests`.Test.Unit {
 
 extension `Unicode.CLDR.Number Tests`.Test.Unit {
 
+    @Test
+    func `decimals of one value hash alike, however they were made`() throws {
+        let long = "123456789012345678901234567890123456789012345678"
+        let decimals: Set<Unicode.CLDR.Number.Decimal> = [
+            .init(42), try .init("42"), try .init("-42"), try .init(long), try .init(long),
+        ]
+        #expect(decimals.count == 3)
+    }
+
     @Test(arguments: [
         ("41", "1", "42"),
         ("52", "-10", "42"),
