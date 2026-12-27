@@ -4,9 +4,9 @@ extension Unicode.CLDR.Number.Decimal {
 
         private var inline = InlineArray<24, UInt8>(repeating: 0)
 
-        private var overflow: [UInt8] = []
+        private var used = 0
 
-        private(set) var count = 0
+        private var overflow: [UInt8] = []
 
         init() {}
     }
@@ -14,80 +14,122 @@ extension Unicode.CLDR.Number.Decimal {
 
 extension Unicode.CLDR.Number.Decimal.Digits {
 
-    init(_ digits: some Swift.Sequence<UInt8>) {
-        self.init()
-        for digit in digits {
-            append(digit)
+    var count: Int {
+        overflow.isEmpty ? used : overflow.count
+    }
+
+    var isEmpty: Bool {
+        count == 0
+    }
+
+    var last: UInt8? {
+        isEmpty ? nil : digit(at: count &- 1)
+    }
+
+    func digit(at position: Int) -> UInt8 {
+        guard position >= 0 else {
+            return 0
+        }
+        return if overflow.isEmpty {
+            position < inline.count ? inline[position] : 0
+        } else {
+            position < overflow.count ? overflow[position] : 0
         }
     }
 
     mutating func append(_ digit: UInt8) {
-        if count < inline.count {
-            inline[count] = digit
-        } else {
-            if count == inline.count {
-                overflow.reserveCapacity(count * 2)
-                for index in inline.indices {
-                    overflow.append(inline[index])
-                }
-            }
-            overflow.append(digit)
+        if overflow.isEmpty, used < inline.count {
+            inline[used] = digit
+            used += 1
+            return
         }
-        count += 1
-    }
-
-    mutating func removeLast() {
-        precondition(count > 0)
-        count -= 1
-        if count > inline.count {
-            overflow.removeLast()
-        } else if count == inline.count {
+        if overflow.isEmpty {
+            overflow.reserveCapacity(48)
             for index in inline.indices {
-                inline[index] = overflow[index]
+                overflow.append(inline[index])
+                inline[index] = 0
             }
-            overflow = []
+            used = 0
         }
+        overflow.append(digit)
     }
 
-    mutating func removeFirst() {
-        precondition(count > 0)
-        for index in 1..<Swift.max(1, count) {
-            self[index - 1] = self[index]
+    @discardableResult
+    mutating func popLast() -> UInt8? {
+        guard overflow.isEmpty else {
+            return overflow.popLast()
         }
-        removeLast()
+        guard used > 0 else {
+            return nil
+        }
+        used -= 1
+        let digit = inline[used]
+        inline[used] = 0
+        return digit
     }
 
-    mutating func insertFirst(_ digit: UInt8) {
-        append(digit)
-        for index in (1..<count).reversed() {
-            self[index] = self[index - 1]
+    mutating func reverse() {
+        guard overflow.isEmpty else {
+            overflow.reverse()
+            return
         }
-        self[0] = digit
+        var reversed = Self()
+        while let digit = popLast() {
+            reversed.append(digit)
+        }
+        self = reversed
+    }
+
+    func dropFirst(_ dropped: Int) -> Self {
+        var rest = Self()
+        for position in stride(from: dropped, to: count, by: 1) {
+            rest.append(digit(at: position))
+        }
+        return rest
+    }
+
+    var leadingZeros: Int {
+        var zeros = 0
+        while zeros < count, digit(at: zeros) == 0 {
+            zeros += 1
+        }
+        return zeros
+    }
+
+    func isZero(from start: Int) -> Bool {
+        stride(from: max(0, start), to: count, by: 1).allSatisfy { digit(at: $0) == 0 }
     }
 }
 
-extension Unicode.CLDR.Number.Decimal.Digits: RandomAccessCollection, MutableCollection {
+extension Unicode.CLDR.Number.Decimal.Digits {
 
-    var startIndex: Int {
-        0
-    }
-
-    var endIndex: Int {
-        count
-    }
-
-    subscript(position: Int) -> UInt8 {
-        get {
-            precondition(position >= 0 && position < count)
-            return count > inline.count ? overflow[position] : inline[position]
+    mutating func add(_ value: UInt) {
+        var carry = value
+        var low = Self()
+        while carry > 0, let digit = popLast() {
+            let total = UInt(digit) + carry % 10
+            low.append(UInt8(truncatingIfNeeded: total % 10))
+            carry = carry / 10 + total / 10
         }
-        set {
-            precondition(position >= 0 && position < count)
-            if count > inline.count {
-                overflow[position] = newValue
-            } else {
-                inline[position] = newValue
-            }
+        while carry > 0 {
+            low.append(UInt8(truncatingIfNeeded: carry % 10))
+            carry /= 10
+        }
+        while let digit = low.popLast() {
+            append(digit)
+        }
+    }
+
+    mutating func subtract(_ value: UInt) {
+        var borrow = value
+        var low = Self()
+        while borrow > 0, let digit = popLast() {
+            let left = Int(digit) - Int(UInt8(truncatingIfNeeded: borrow % 10))
+            borrow = borrow / 10 + (left < 0 ? 1 : 0)
+            low.append(UInt8(truncatingIfNeeded: left < 0 ? left &+ 10 : left))
+        }
+        while let digit = low.popLast() {
+            append(digit)
         }
     }
 }
@@ -95,13 +137,13 @@ extension Unicode.CLDR.Number.Decimal.Digits: RandomAccessCollection, MutableCol
 extension Unicode.CLDR.Number.Decimal.Digits: Hashable {
 
     static func == (left: Self, right: Self) -> Bool {
-        left.elementsEqual(right)
+        left.count == right.count && (0..<left.count).allSatisfy { left.digit(at: $0) == right.digit(at: $0) }
     }
 
     func hash(into hasher: inout Hasher) {
         hasher.combine(count)
-        for digit in self {
-            hasher.combine(digit)
+        for position in 0..<count {
+            hasher.combine(digit(at: position))
         }
     }
 }

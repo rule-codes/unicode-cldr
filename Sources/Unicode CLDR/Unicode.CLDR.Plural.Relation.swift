@@ -29,8 +29,8 @@ extension Unicode.CLDR.Plural.Relation {
             contained = false
         } else {
             var value = operands.value(operand)
-            if let modulus, modulus > .zero {
-                value = Cardinal(UInt(clamping: Int(clamping: value) % Int(clamping: modulus)))
+            if let modulus = modulus.map({ UInt($0) }), modulus > 0 {
+                value = Cardinal(UInt(value) % modulus)
             }
             contained = ranges.contains { $0.contains(value) }
         }

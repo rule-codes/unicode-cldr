@@ -36,20 +36,15 @@ extension Unicode.CLDR.Plural.Rule {
             guard let first = rest.first else {
                 return nil
             }
-            var end = rest.index(after: rest.startIndex)
             if first == "!" {
-                let following = rest[end...].drop { $0 == " " || $0 == "\t" }
+                let following = rest.dropFirst().drop { $0 == " " || $0 == "\t" }
                 if following.first == "=" {
                     rest = following.dropFirst()
                     return "!="
                 }
-            } else if !"=%,".contains(first) {
-                while end < rest.endIndex, !" \t=%,".contains(rest[end]) {
-                    rest.formIndex(after: &end)
-                }
             }
-            let token = rest[..<end]
-            rest = rest[end...]
+            let token = "!=%,".contains(first) ? rest.prefix(1) : rest.prefix { !" \t=%,".contains($0) }
+            rest = rest.dropFirst(token.count)
             return token
         }
         func peek() -> Substring? {

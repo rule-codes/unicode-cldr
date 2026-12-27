@@ -27,7 +27,7 @@ extension Unicode.CLDR.Number.Pattern {
         let positive = try Self.subpattern(&rest)
         var negative: Affixes?
         if !rest.isEmpty {
-            rest.removeFirst()
+            rest = rest.dropFirst()
             negative = try Self.subpattern(&rest).affixes
             if let character = rest.first {
                 throw .unexpected(character)
@@ -67,7 +67,7 @@ extension Unicode.CLDR.Number.Pattern {
     static func pieces(_ text: Substring) throws(Error) -> [Affix] {
         var counted = text
         var count = 0
-        try affix(&counted) { _ in count += 1 }
+        try affix(&counted) { _ in count &+= 1 }
         var rest = text
         var pieces: [Affix] = []
         pieces.reserveCapacity(count)
@@ -90,19 +90,19 @@ extension Unicode.CLDR.Number.Pattern {
                 return
 
             case "'":
-                rest.removeFirst()
+                rest = rest.dropFirst()
                 if rest.first == "'" {
                     literal.append("'")
-                    rest.removeFirst()
+                    rest = rest.dropFirst()
                     continue
                 }
                 var closed = false
                 while let quoted = rest.first {
-                    rest.removeFirst()
+                    rest = rest.dropFirst()
                     if quoted == "'" {
                         if rest.first == "'" {
                             literal.append("'")
-                            rest.removeFirst()
+                            rest = rest.dropFirst()
                             continue
                         }
                         closed = true
@@ -117,16 +117,16 @@ extension Unicode.CLDR.Number.Pattern {
             case "-":
                 flush()
                 emit(.minusSign)
-                rest.removeFirst()
+                rest = rest.dropFirst()
 
             case "+":
                 flush()
                 emit(.plusSign)
-                rest.removeFirst()
+                rest = rest.dropFirst()
 
             case "¤":
                 flush()
-                rest.removeFirst()
+                rest = rest.dropFirst()
                 guard rest.first != "¤" else {
                     throw .unsupported(character)
                 }
@@ -137,7 +137,7 @@ extension Unicode.CLDR.Number.Pattern {
 
             default:
                 literal.append(character)
-                rest.removeFirst()
+                rest = rest.dropFirst()
             }
         }
         flush()
@@ -151,7 +151,7 @@ extension Unicode.CLDR.Number.Pattern {
         var group = 0
         var previous = 0
         while let character = rest.first, character == "#" || character == "0" || character == "," {
-            rest.removeFirst()
+            rest = rest.dropFirst()
             if character == "," {
                 separators += 1
                 previous = group
@@ -159,7 +159,7 @@ extension Unicode.CLDR.Number.Pattern {
                 continue
             }
             digits += 1
-            group += 1
+            group &+= 1
             if character == "0" {
                 zeros += 1
             } else if zeros > 0 {
@@ -170,9 +170,9 @@ extension Unicode.CLDR.Number.Pattern {
         var fractionZeros = 0
         var optional = false
         if rest.first == "." {
-            rest.removeFirst()
+            rest = rest.dropFirst()
             while let character = rest.first, character == "#" || character == "0" {
-                rest.removeFirst()
+                rest = rest.dropFirst()
                 fraction += 1
                 if character == "#" {
                     optional = true

@@ -4,10 +4,10 @@ extension Unicode.CLDR.Number.Format {
 
     func rounded(_ decimal: Unicode.CLDR.Number.Decimal, _ pattern: Unicode.CLDR.Number.Pattern) -> Unicode.CLDR.Number.Decimal {
         let significant = minimumSignificantDigits != nil || maximumSignificantDigits != nil
-        let minimumSignificant = max(1, Int(clamping: minimumSignificantDigits ?? 1))
-        let maximumSignificant = max(minimumSignificant, Int(clamping: maximumSignificantDigits ?? 21))
-        let minimumFraction = Int(clamping: minimumFractionDigits ?? pattern.minimumFractionDigits)
-        let maximumFraction = max(minimumFraction, Int(clamping: maximumFractionDigits ?? pattern.maximumFractionDigits))
+        let minimumSignificant = max(1, Self.count(minimumSignificantDigits ?? 1))
+        let maximumSignificant = max(minimumSignificant, Self.count(maximumSignificantDigits ?? 21))
+        let minimumFraction = Self.count(minimumFractionDigits ?? pattern.minimumFractionDigits)
+        let maximumFraction = max(minimumFraction, Self.count(maximumFractionDigits ?? pattern.maximumFractionDigits))
         let bySignificance = {
             decimal
                 .rounded(significantDigits: maximumSignificant, rounding)
@@ -16,7 +16,7 @@ extension Unicode.CLDR.Number.Format {
         }
         let byFraction = {
             decimal
-                .rounded(fractionDigits: maximumFraction, increment: Int(clamping: increment), rounding)
+                .rounded(fractionDigits: maximumFraction, increment: UInt(increment), rounding)
                 .trimmed(toFractionDigits: minimumFraction)
                 .padded(toFractionDigits: minimumFraction)
         }
@@ -26,31 +26,32 @@ extension Unicode.CLDR.Number.Format {
             result = significant ? bySignificance() : byFraction()
 
         case .morePrecision, .lessPrecision:
-            let significantPosition = maximumSignificant - decimal.point
+            let significantPosition = maximumSignificant &- decimal.point
             let more = significantPosition >= maximumFraction
             result = (priority == .morePrecision) == more ? bySignificance() : byFraction()
         }
-        guard trailingZeros == .stripIfInteger, (0..<result.fractionCount).allSatisfy({ result.fractionDigit($0) == 0 }) else {
+        guard trailingZeros == .stripIfInteger, result.digits.isZero(from: result.point) else {
             return result
         }
         return result.trimmed(toFractionDigits: 0)
     }
 
+    static func count(_ digits: Cardinal) -> Int {
+        min(Int(clamping: digits), .max / 4)
+    }
+
     func parts(_ decimal: Unicode.CLDR.Number.Decimal, _ data: Unicode.CLDR.Number.Data, symbol: String = "¤") -> [Unicode.CLDR.Number.Part] {
-        let minimumInteger = Int(clamping: minimumIntegerDigits ?? data.pattern.minimumIntegerDigits)
         let fractionCount = decimal.fractionCount
-        var count = max(decimal.integerCount, minimumInteger)
-        if count == 0, fractionCount == 0 {
-            count = 1
-        }
-        return signed(negative: decimal.isNegative, zero: decimal.isZero, data, symbol: symbol, bodyCount: 2 * count + 2) { body in
+        let minimumInteger = max(fractionCount == 0 ? 1 : 0, Self.count(minimumIntegerDigits ?? data.pattern.minimumIntegerDigits))
+        let count = max(decimal.integerCount, minimumInteger)
+        return signed(negative: decimal.isNegative, zero: decimal.isZero, data, symbol: symbol, bodyCount: 2 &* count &+ 2) { body in
             integer(decimal, count: count, data, into: &body)
             guard fractionCount > 0 else {
                 return
             }
             var fraction = ""
             for index in 0..<fractionCount {
-                fraction.append(data.digits[Int(decimal.fractionDigit(index))])
+                fraction.append(data.digit(decimal.fractionDigit(index)))
             }
             body.append(.decimal(data.symbols.decimal))
             body.append(.fraction(fraction))
@@ -70,24 +71,25 @@ extension Unicode.CLDR.Number.Format {
             case .min2: max(2, Int(clamping: data.minimumGroupingDigits))
             case .never: nil
             }
-        var primary = 0
-        var secondary = 1
-        if let sizes = data.pattern.grouping, let minimum, count >= Int(clamping: sizes.primary) + minimum {
-            primary = Int(clamping: sizes.primary)
-            secondary = max(1, Int(clamping: sizes.secondary))
+        var sizes: (primary: Int, secondary: Int)?
+        if let grouping = data.pattern.grouping, let minimum {
+            let primary = Int(clamping: grouping.primary)
+            if count &- primary >= minimum {
+                sizes = (primary, Int(clamping: grouping.secondary))
+            }
         }
-        let padding = count - decimal.integerCount
+        let padding = count &- decimal.integerCount
         var group = ""
-        for index in 0..<count {
-            group.append(data.digits[index < padding ? 0 : Int(decimal.integerDigit(index - padding))])
-            let rest = count - index - 1
-            if primary > 0, rest >= primary, (rest - primary) % secondary == 0 {
-                body.append(.integer(group))
+        for index in stride(from: 0, to: count, by: 1) {
+            group.append(data.digit(decimal.digits.digit(at: index &- padding)))
+            let rest = count &- index &- 1
+            if let sizes, rest >= sizes.primary, (rest &- sizes.primary).isMultiple(of: sizes.secondary) {
+                body.append(spaced: .integer(group))
                 body.append(.group(data.symbols.group))
                 group = ""
             }
         }
-        body.append(.integer(group))
+        body.append(spaced: .integer(group))
     }
 
     func signed(
@@ -130,18 +132,18 @@ extension Unicode.CLDR.Number.Format {
             break
         }
         var parts: [Unicode.CLDR.Number.Part] = []
-        parts.reserveCapacity(bodyCount + affixes.prefix.count + affixes.suffix.count + 3)
+        parts.reserveCapacity(bodyCount &+ affixes.prefix.count &+ affixes.suffix.count &+ 3)
         if let leading {
             parts.append(render(leading, data, symbol))
         }
-        for piece in affixes.prefix {
-            parts.append(render(plus && piece == .minusSign ? .plusSign : piece, data, symbol))
+        func append(_ pieces: [Unicode.CLDR.Number.Pattern.Affix]) {
+            for piece in pieces {
+                parts.append(spaced: render(plus && piece == .minusSign ? .plusSign : piece, data, symbol))
+            }
         }
+        append(affixes.prefix)
         body(&parts)
-        for piece in affixes.suffix {
-            parts.append(render(plus && piece == .minusSign ? .plusSign : piece, data, symbol))
-        }
-        space(&parts)
+        append(affixes.suffix)
         return parts
     }
 
@@ -157,36 +159,21 @@ extension Unicode.CLDR.Number.Format {
         case .currency: .currency(symbol)
         }
     }
-
-    func space(_ parts: inout [Unicode.CLDR.Number.Part]) {
-        var index = 0
-        while index < parts.count {
-            guard case .currency(let symbol) = parts[index] else {
-                index += 1
-                continue
-            }
-            let before = index > 0 && parts[index - 1].isDigits
-            let after = index + 1 < parts.count && parts[index + 1].isDigits
-            if after, let first = symbol.first, first.isSpacedFromDigits {
-                parts.insert(.literal("\u{A0}"), at: index + 1)
-            }
-            if before, let last = symbol.last, last.isSpacedFromDigits {
-                parts.insert(.literal("\u{A0}"), at: index)
-                index += 1
-            }
-            index += 1
-        }
-    }
 }
 
-extension Unicode.CLDR.Number.Part {
+extension [Unicode.CLDR.Number.Part] {
 
-    var isDigits: Bool {
-        if case .integer = self {
-            true
-        } else {
-            false
+    mutating func append(spaced part: Unicode.CLDR.Number.Part) {
+        let symbolEnd: Character? =
+            switch (last, part) {
+            case (.currency(let symbol), .integer): symbol.last
+            case (.integer, .currency(let symbol)), (.fraction, .currency(let symbol)): symbol.first
+            default: nil
+            }
+        if symbolEnd?.isSpacedFromDigits == true {
+            append(.literal("\u{A0}"))
         }
+        append(part)
     }
 }
 

@@ -275,3 +275,198 @@ extension `Unicode.CLDR.Number Tests`.Test.`Edge Case` {
         #expect(value != value.adding(1))
     }
 }
+
+extension `Unicode.CLDR.Number Tests`.Test.`Edge Case` {
+
+    @Test
+    func `a limit past every digit of the number leaves it as it is`() throws {
+        let value = try Unicode.CLDR.Number.Decimal("12.5")
+        #expect(value.formatted(Unicode.CLDR.Number.Format(maximumFractionDigits: .max), in: .en) == "12.5")
+        #expect(value.formatted(Unicode.CLDR.Number.Format(maximumSignificantDigits: .max), in: .en) == "12.5")
+        #expect(try Unicode.CLDR.Number.Decimal("0.001").formatted(Unicode.CLDR.Number.Format(maximumSignificantDigits: .max), in: .en) == "0.001")
+        #expect(
+            value.formatted(Unicode.CLDR.Number.Format(maximumFractionDigits: .max, maximumSignificantDigits: 2, priority: .morePrecision), in: .en)
+                == "12.5"
+        )
+    }
+
+    @Test
+    func `an increment of nineteen digits rounds to its multiples`() throws {
+        let format = Unicode.CLDR.Number.Format(maximumFractionDigits: 0, increment: 5_000_000_000_000_000_000)
+        #expect(try Unicode.CLDR.Number.Decimal("12345678901234567890123").rounded(format, in: .en).description == "12345000000000000000000")
+        let largest = Unicode.CLDR.Number.Format(maximumFractionDigits: 0, rounding: .ceil, increment: .max)
+        #expect(1.formatted(largest, in: .en) == UInt.max.formatted(.decimal, in: .en))
+    }
+
+    @Test
+    func `the largest exponent is read and the next is refused`() throws {
+        let digits = try Unicode.CLDR.Number.Decimal("1e999999").integerDigits
+        #expect(digits.count == 1_000_000)
+        #expect(digits.first == 1)
+        #expect(digits.last == 0)
+        #expect(try Unicode.CLDR.Number.Decimal("1e-999999").fractionDigits.count == 999_999)
+        #expect(throws: Unicode.CLDR.Number.Decimal.Error.exponentOutOfRange) { try Unicode.CLDR.Number.Decimal("1e1000000") }
+    }
+
+    @Test
+    func `a refused character is named`() {
+        #expect(throws: Unicode.CLDR.Number.Decimal.Error.unexpected("x")) { try Unicode.CLDR.Number.Decimal("1.5xy") }
+        #expect(throws: Unicode.CLDR.Number.Decimal.Error.unexpected("é")) { try Unicode.CLDR.Number.Decimal("1é") }
+        #expect(throws: Unicode.CLDR.Number.Decimal.Error.missingDigits) { try Unicode.CLDR.Number.Decimal("-") }
+        #expect(throws: Unicode.CLDR.Number.Decimal.Error.missingDigits) { try Unicode.CLDR.Number.Decimal("/") }
+        #expect(throws: Unicode.CLDR.Number.Decimal.Error.missingDigits) { try Unicode.CLDR.Number.Decimal(":") }
+    }
+
+    @Test
+    func `a signed exponent moves the decimal point`() throws {
+        #expect(try Unicode.CLDR.Number.Decimal("15E+1").description == "150")
+        #expect(try Unicode.CLDR.Number.Decimal("15e-3").description == "0.015")
+        #expect(try Unicode.CLDR.Number.Decimal("0.05e1").description == "0.5")
+    }
+
+    @Test
+    func `a carry runs through more digits than the inline store holds`() throws {
+        let up = Unicode.CLDR.Number.Format(maximumFractionDigits: 0, rounding: .ceil)
+        for count in [23, 24, 25, 30, 60] {
+            let nines = String(repeating: "9", count: count)
+            let sum = "1" + String(repeating: "0", count: count)
+            #expect(try Unicode.CLDR.Number.Decimal(nines).adding(1).description == sum)
+            #expect(try Unicode.CLDR.Number.Decimal(nines + ".1").rounded(up, in: .en).description == sum)
+        }
+    }
+
+    @Test
+    func `an integer wider than the inline store keeps the order of its digits`() {
+        #expect(Unicode.CLDR.Number.Decimal(UInt128.max).description == UInt128.max.description)
+        #expect(Unicode.CLDR.Number.Decimal(Int128.min).description == Int128.min.description)
+        #expect(Unicode.CLDR.Number.Decimal(Int.min).description == Int.min.description)
+        #expect(Unicode.CLDR.Number.Decimal(0).description == "0")
+    }
+
+    @Test(arguments: ["120", "123456789012345678901234", "1234567890123456789012345", "12345678901234567890123456"])
+    func `equal decimals are one element of a set and one other digit makes two`(text: String) throws {
+        let value = try Unicode.CLDR.Number.Decimal(text)
+        #expect(Set([value, try Unicode.CLDR.Number.Decimal(text)]).count == 1)
+        #expect(Set([value, value.adding(1), try Unicode.CLDR.Number.Decimal("9" + text.dropFirst())]).count == 3)
+        #expect(value != (try Unicode.CLDR.Number.Decimal(text + "0")))
+    }
+}
+
+extension `Unicode.CLDR.Number Tests` {
+
+    static func quotient(_ value: Int, _ step: Int, _ mode: Unicode.CLDR.Number.Format.Rounding) -> Int {
+        let low = (value - ((value % step) + step) % step) / step
+        let twice = 2 * (value - low * step)
+        guard twice != 0 else {
+            return low
+        }
+        let truncated = value / step
+        let expanded = truncated + value.signum()
+        let nearest: (Int) -> Int = { tie in twice == step ? tie : twice > step ? low + 1 : low }
+        return switch mode {
+        case .ceil: low + 1
+        case .floor: low
+        case .expand: expanded
+        case .trunc: truncated
+        case .halfCeil: nearest(low + 1)
+        case .halfFloor: nearest(low)
+        case .halfExpand: nearest(expanded)
+        case .halfTrunc: nearest(truncated)
+        case .halfEven: nearest(low.isMultiple(of: 2) ? low : low + 1)
+        }
+    }
+}
+
+extension `Unicode.CLDR.Number Tests`.Test.Unit {
+
+    @Test(arguments: Unicode.CLDR.Number.Format.Rounding.allCases)
+    func `every mode picks the multiple that integer arithmetic picks`(mode: Unicode.CLDR.Number.Format.Rounding) throws {
+        for increment in [1, 2, 5, 7, 25] {
+            let format = Unicode.CLDR.Number.Format(maximumFractionDigits: 0, rounding: mode, increment: Cardinal(UInt(increment)))
+            for hundredths in stride(from: -10_050, through: 10_050, by: 25) {
+                let sign = hundredths < 0 ? "-" : ""
+                let fraction = hundredths.magnitude % 100
+                let value = try Unicode.CLDR.Number.Decimal("\(sign)\(hundredths.magnitude / 100).\(fraction / 10)\(fraction % 10)")
+                let expected = `Unicode.CLDR.Number Tests`.quotient(hundredths, 100 * increment, mode) * increment
+                #expect(value.rounded(format, in: .en).integerDigits == Unicode.CLDR.Number.Decimal(expected).integerDigits)
+            }
+        }
+    }
+
+    @Test
+    func `sums agree with integer arithmetic`() throws {
+        for left in stride(from: -1_010, through: 1_010, by: 7) {
+            for right in stride(from: -101, through: 101, by: 3) {
+                let sum = Unicode.CLDR.Number.Decimal(left).adding(right)
+                #expect(sum.description == (left + right).description)
+            }
+        }
+        #expect(try Unicode.CLDR.Number.Decimal("100").adding(try Unicode.CLDR.Number.Decimal("-0.01")).description == "99.99")
+        #expect(try Unicode.CLDR.Number.Decimal("-5.0").adding(5).description == "0.0")
+    }
+
+    @Test
+    func `minimum digits pad with zeros and hold back the trimming`() throws {
+        #expect(1.5.formatted(Unicode.CLDR.Number.Format(minimumFractionDigits: 3), in: .en) == "1.500")
+        #expect(0.formatted(Unicode.CLDR.Number.Format(minimumFractionDigits: 2), in: .en) == "0.00")
+        #expect(0.formatted(Unicode.CLDR.Number.Format(minimumSignificantDigits: 3), in: .en) == "0.00")
+        #expect(1.5.formatted(Unicode.CLDR.Number.Format(minimumSignificantDigits: 4), in: .en) == "1.500")
+        #expect(try Unicode.CLDR.Number.Decimal("1.5000").formatted(Unicode.CLDR.Number.Format(minimumSignificantDigits: 3), in: .en) == "1.50")
+        #expect(try Unicode.CLDR.Number.Decimal("0.000").formatted(Unicode.CLDR.Number.Format(minimumFractionDigits: 1), in: .en) == "0.0")
+        #expect(1200.formatted(Unicode.CLDR.Number.Format(minimumSignificantDigits: 1), in: .en) == "1,200")
+    }
+
+    @Test
+    func `without minimum integer digits only a bare fraction loses its zero`() {
+        let format = Unicode.CLDR.Number.Format(minimumIntegerDigits: 0)
+        #expect(0.formatted(format, in: .en) == "0")
+        #expect(0.5.formatted(format, in: .en) == ".5")
+    }
+
+    @Test
+    func `every sign display writes the sign it promises`() {
+        #expect((-5).formatted(Unicode.CLDR.Number.Format(sign: .always), in: .en) == "-5")
+        #expect(5.formatted(Unicode.CLDR.Number.Format(sign: .exceptZero), in: .en) == "+5")
+        #expect((-5).formatted(Unicode.CLDR.Number.Format(sign: .negative), in: .en) == "-5")
+        #expect(5.formatted(Unicode.CLDR.Number.Format(sign: .negative), in: .en) == "5")
+    }
+
+    @Test(arguments: [
+        ("en-CA", "USD", "US$5.00"),
+        ("en-CA", "CHF", "CHF\u{A0}5.00"),
+        ("bn", "CHF", "৫.০০\u{A0}CHF"),
+        ("bn", "EUR", "৫.০০€"),
+    ])
+    func `a space parts a letter of the symbol from a digit beside it`(tag: String, code: String, text: String) throws {
+        let currency = try ISO.`4217`.Code(code)
+        #expect(try Unicode.CLDR.Number.Decimal("5").formatted(currency: currency, in: try IETF.BCP.`47`.Tag(tag)) == text)
+    }
+
+    @Test
+    func `a currency without fraction digits is spaced from its integer`() throws {
+        let format = Unicode.CLDR.Number.Format(minimumFractionDigits: 0, maximumFractionDigits: 0)
+        let franc = try ISO.`4217`.Code("CHF")
+        #expect(try Unicode.CLDR.Number.Decimal("5").formatted(currency: franc, format, in: try IETF.BCP.`47`.Tag("bn")) == "৫\u{A0}CHF")
+    }
+
+    @Test
+    func `quotes and signs in a pattern are read as affixes`() throws {
+        #expect(try Unicode.CLDR.Number.Pattern("''0").positive.prefix == [.text("'")])
+        #expect(try Unicode.CLDR.Number.Pattern("'a''b'0").positive.prefix == [.text("a'b")])
+        #expect(try Unicode.CLDR.Number.Pattern("x+0-").positive == Unicode.CLDR.Number.Pattern.Affixes(prefix: [.text("x"), .plusSign], suffix: [.minusSign]))
+        #expect(try Unicode.CLDR.Number.Pattern("#,##,##0").grouping == Unicode.CLDR.Number.Pattern.Grouping(primary: 3, secondary: 2))
+        #expect(try Unicode.CLDR.Number.Pattern("0,0").grouping == Unicode.CLDR.Number.Pattern.Grouping(primary: 1, secondary: 1))
+        #expect(try Unicode.CLDR.Number.Pattern(".0").minimumIntegerDigits == 0)
+    }
+
+    @Test(arguments: [
+        ("0;0;0", Unicode.CLDR.Number.Pattern.Error.unexpected(";")),
+        ("0a#", .unexpected("#")),
+        ("0.#0", .misplacedDigit),
+        ("0,", .misplacedGrouping),
+        ("#,,0", .misplacedGrouping),
+    ])
+    func `a malformed pattern names its fault`(text: String, error: Unicode.CLDR.Number.Pattern.Error) {
+        #expect(throws: error) { try Unicode.CLDR.Number.Pattern(text) }
+    }
+}

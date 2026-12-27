@@ -16,22 +16,17 @@ extension Unicode.CLDR.Number {
 
 extension Unicode.CLDR.Number.Data {
 
+    func digit(_ value: UInt8) -> Character {
+        digits[Int(value)]
+    }
+
     func localized(_ value: Int, minimumDigits: Int) -> String {
-        var text = String(value)
-        if text.count < minimumDigits {
-            text = String(repeating: "0", count: minimumDigits - text.count) + text
-        }
-        return localized(text)
+        let text = String(value)
+        let missing = minimumDigits &- text.count
+        return localized(missing > 0 ? String(repeating: "0", count: missing) + text : text)
     }
 
     func localized(_ text: String) -> String {
-        String(
-            text.map { character in
-                guard let value = character.wholeNumberValue, character.isASCII else {
-                    return character
-                }
-                return digits[value]
-            }
-        )
+        String(text.utf8.flatMap { digits.dropFirst(Int($0 &- 48)).prefix(1) })
     }
 }

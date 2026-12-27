@@ -226,3 +226,53 @@ extension `Unicode.CLDR.Plural Tests`.Test.`Edge Case` {
         #expect(Unicode.CLDR.Plural.Other(.one) == nil)
     }
 }
+
+extension `Unicode.CLDR.Plural Tests`.Test.`Edge Case` {
+
+    @Test
+    func `a rule without a condition has none`() throws {
+        #expect(try Unicode.CLDR.Plural.Rule(.other, parsing: " \t").condition.isEmpty)
+    }
+
+    @Test(arguments: [
+        ("n ! 1", Unicode.CLDR.Plural.Rule.Error.expectedComparison("!")),
+        ("n =", .unexpectedEnd),
+        ("n = 1 but", .unexpected("but")),
+        ("nn = 1", .expectedOperand("nn")),
+        ("n = 1234567890123456789", .expectedNumber("1234567890123456789")),
+    ])
+    func `a malformed rule names its fault`(text: String, error: Unicode.CLDR.Plural.Rule.Error) {
+        #expect(throws: error) { try Unicode.CLDR.Plural.Rule(.one, parsing: text) }
+    }
+
+    @Test
+    func `a rule reads eighteen digits, a range of one and any spacing`() throws {
+        let rule = try Unicode.CLDR.Plural.Rule(.one, parsing: "n\t! = 2..2,123456789012345678")
+        #expect(rule.condition == [[Unicode.CLDR.Plural.Relation(.n, modulus: nil, .notIn, [2...2, 123_456_789_012_345_678...123_456_789_012_345_678])]])
+    }
+
+    @Test
+    func `a modulus reaches the whole range of a count`() {
+        let relation = Unicode.CLDR.Plural.Relation(.i, modulus: .max, .in, [5...5])
+        #expect(relation.holds(for: Unicode.CLDR.Plural.Operands(5)))
+        #expect(!relation.holds(for: Unicode.CLDR.Plural.Operands(6)))
+        #expect(Unicode.CLDR.Plural.Relation(.i, modulus: 0, .in, [5...5]).holds(for: Unicode.CLDR.Plural.Operands(5)))
+        #expect(Unicode.CLDR.Plural.Relation(.i, modulus: 1, .in, [0...0]).holds(for: Unicode.CLDR.Plural.Operands(5)))
+    }
+
+    @Test
+    func `a compact exponent has one or two digits`() throws {
+        #expect(try Unicode.CLDR.Plural.Operands("1c12").value(.i) == 1_000_000_000_000)
+        #expect(try Unicode.CLDR.Plural.Operands("1c0").value(.e) == 0)
+        for text in ["1c100", "1c-5", "1c1.5"] {
+            #expect(throws: Unicode.CLDR.Number.Decimal.Error.exponentOutOfRange) { try Unicode.CLDR.Plural.Operands(text) }
+        }
+    }
+
+    @Test
+    func `an operand past its cap keeps the cap and its low digits`() throws {
+        #expect(try Unicode.CLDR.Plural.Operands("99999999999999999").value(.i) == 99_999_999_999_999_999)
+        #expect(try Unicode.CLDR.Plural.Operands("100000000000000000").value(.i) == 100_000_000_000_000_000)
+        #expect(try Unicode.CLDR.Plural.Operands("999999999999999999").value(.i) == 199_999_999_999_999_999)
+    }
+}
