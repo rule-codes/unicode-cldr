@@ -1,15 +1,25 @@
 # unicode-cldr
 
+An independent implementation of Unicode CLDR, not in any way associated with or endorsed or sponsored by Unicode, Inc. (aka The Unicode Consortium).
+
 Use this package when you show a date, a number or a count to a person in their own language: date.formatted(.long, in: .nl) is "10 november 2026", Unicode.CLDR.months(.wide, in: .nl)[.march] is "maart", Unicode.CLDR.plural(3, in: .nl) is .other and 1234.5.formatted(.decimal, in: .nl) is "1.234,5".
 
 Class: standard.
 
-Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €2,000 a year.
 
 ## Install
 
 - `.package(url: "https://github.com/rule-codes/unicode-cldr", branch: "main")`
 - `.product(name: "Unicode CLDR", package: "unicode-cldr")`
+
+Module `Either` here has the same name as the one of pointfreeco/swift-prelude; to use both, write:
+
+`.product(name: "Either", package: "swift-prelude", moduleAliases: ["Either": "PointFreeEither"])`
+
+Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; to use both, write:
+
+`.product(name: "Tagged", package: "swift-tagged", moduleAliases: ["Tagged": "PointFreeTagged"])`
 
 ## Products
 
