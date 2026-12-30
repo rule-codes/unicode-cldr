@@ -47,3 +47,6 @@ extension Unicode.CLDR.Plural.Language {
         ordinal(Unicode.CLDR.Plural.Operands(value))
     }
 }
+
+extension Unicode.CLDR.Plural.Language: Swift.Equatable where Cardinal: Swift.Equatable, Ordinal: Swift.Equatable {}
+extension Unicode.CLDR.Plural.Language: Swift.Hashable where Cardinal: Swift.Hashable, Ordinal: Swift.Hashable {}
