@@ -1,6 +1,6 @@
 extension Unicode.CLDR.Number.Pattern {
 
-    public enum Error: Swift::Error, Sendable, Equatable {
+    public enum Error: Swift::Error, Equatable {
         case unterminatedQuote
         case unsupported(Character)
         case unexpected(Character)

@@ -1,6 +1,6 @@
 extension Unicode.CLDR.Plural.Rule {
 
-    public enum Error: Swift::Error, Sendable, Equatable {
+    public enum Error: Swift::Error, Equatable {
         case unexpectedEnd
         case expectedOperand(String)
         case expectedComparison(String)

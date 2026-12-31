@@ -1,6 +1,6 @@
 extension Unicode.CLDR.Pattern {
 
-    public enum Error: Swift::Error, Sendable, Equatable {
+    public enum Error: Swift::Error, Equatable {
         case unterminatedQuote
         case unsupportedField(Character, Int)
     }
