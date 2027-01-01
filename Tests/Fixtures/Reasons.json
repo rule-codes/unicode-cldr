@@ -1,24 +1,24 @@
 [
   {
     "place": "Sources/Unicode CLDR/Unicode.CLDR.Days.swift subscript index",
-    "digest": "a9dcef339691b1b1-94ad5469e5faf95e",
+    "digest": "a9dcef339691b1b1-9bc340910d60f59c",
     "claim": "safe",
     "reason": "The initializer of Days is not public and only Record.days(_:_:) calls it, with a row of Record.days, each of which has seven names. gregorianNumber is the raw value of a Weekday, 0 to 6.",
-    "writer": 9946
+    "writer": 11720
   },
   {
     "place": "Sources/Unicode CLDR/Unicode.CLDR.Months.swift subscript index",
-    "digest": "143de85071c5c454-0109e1e6296a37ad",
+    "digest": "143de85071c5c454-007c5cfdcd4cb439",
     "claim": "safe",
     "reason": "The initializer of Months is not public and only Record.months(_:_:) calls it, with a row of Record.months, each of which has twelve names. offset is the raw value of a Month, 1 to 12, less 1.",
-    "writer": 9946
+    "writer": 11720
   },
   {
     "place": "Sources/Unicode CLDR/Unicode.CLDR.Number.Data.swift digit index",
-    "digest": "a77076c0a4785477-370a8f30e902b5d9",
+    "digest": "31436546afb5ad67-f155ce3ca98bb303",
     "claim": "safe",
     "reason": "The value is a digit of a Decimal.Digits, 0 to 9: Digits.append only gets a remainder of ten or, in Decimal.digit(in:), a byte from 48 to 57 less 48, and Digits.digit(at:) gives 0 past the end. Each Number.Data in Record.numbers has ten digits, and formattedParts(currency:_:in:) hands on those same digits.",
-    "writer": 9946
+    "writer": 11720
   },
   {
     "place": "Sources/Unicode CLDR/Unicode.CLDR.Number.Decimal+adding.swift Unicode.CLDR.Number.Decimal.isNearerZero result",
@@ -29,24 +29,24 @@
   },
   {
     "place": "Sources/Unicode CLDR/Unicode.CLDR.Number.Decimal.Digits.swift popLast index",
-    "digest": "7db096ed49e9500a-e535553cea83029e",
+    "digest": "7db096ed49e9500a-68f1ed7ce3e3f068",
     "claim": "safe",
     "reason": "used is at most 24, the count of inline: append adds one to it only under `used < inline.count`, and popLast only lowers it. `guard used > 0` keeps the index from going below 0.",
-    "writer": 9946
+    "writer": 11720
   },
   {
     "place": "Sources/Unicode CLDR/Unicode.CLDR.Number.Decimal.swift init arithmetic",
-    "digest": "065d335034ebef32-439eff7ebadc03aa",
+    "digest": "065d335034ebef32-1a8572606787e5a8",
     "claim": "safe",
     "reason": "The loop runs only while `UInt64(exactly: magnitude) == nil`, so the magnitude is above UInt64.max and its type holds the literal 10, which is not zero.",
-    "writer": 9946
+    "writer": 11720
   },
   {
     "place": "Sources/Unicode CLDR/Unicode.CLDR.Number.Decimal.swift init arithmetic",
-    "digest": "0b922034921da58b-439eff7ebadc03aa",
+    "digest": "0b922034921da58b-1a8572606787e5a8",
     "claim": "safe",
     "reason": "The loop runs only while `UInt64(exactly: magnitude) == nil`, so the magnitude is above UInt64.max and its type holds the literal 10, which is not zero.",
-    "writer": 9946
+    "writer": 11720
   },
   {
     "place": "Sources/Unicode CLDR/Unicode.CLDR.Number.Pattern.swift Unicode.CLDR.Number.Pattern.pieces call",
@@ -57,9 +57,9 @@
   },
   {
     "place": "Sources/Unicode CLDR/Unicode.CLDR.Record.swift row index",
-    "digest": "f94e8f3fb20e9616-e45047125ed80265",
+    "digest": "f94e8f3fb20e9616-e794c97c124ae619",
     "claim": "safe",
     "reason": "Every number handed over is written by the generated code for its own table and is below that table's count: the fields of a Record, all written in Record.root and Record.entry(_:), and the numbers of List.Pattern.root and table(_:), below the count of List.Pattern.patterns, and of Unit.Pattern.root and table(_:), below that of Unit.Pattern.patterns.",
-    "writer": 9946
+    "writer": 11720
   }
 ]
