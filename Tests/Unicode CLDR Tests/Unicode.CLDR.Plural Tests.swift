@@ -1,5 +1,6 @@
 import Testing
 import Unicode_CLDR
+import Unicode_CLDR_Test_Support
 
 enum `Unicode.CLDR.Plural Tests` {}
 
@@ -274,5 +275,17 @@ extension `Unicode.CLDR.Plural Tests`.Test.`Edge Case` {
         #expect(try Unicode.CLDR.Plural.Operands("99999999999999999").value(.i) == 99_999_999_999_999_999)
         #expect(try Unicode.CLDR.Plural.Operands("100000000000000000").value(.i) == 100_000_000_000_000_000)
         #expect(try Unicode.CLDR.Plural.Operands("999999999999999999").value(.i) == 199_999_999_999_999_999)
+    }
+}
+
+extension `Unicode.CLDR.Plural Tests`.Test.Unit {
+
+    @Test
+    func `a plural of a language is named by its category`() {
+        #expect(Unicode.CLDR.Plural.OneOther.allCases.allSatisfy { Unicode.CLDR.Plural.Laws.naming($0) })
+        for category in Unicode.CLDR.Plural.Category.allCases {
+            #expect(Unicode.CLDR.Plural.Laws.selection(category, as: Unicode.CLDR.Plural.OneOther.self))
+        }
+        #expect(Unicode.CLDR.Plural.Laws.remainder(as: Unicode.CLDR.Plural.OneOther.self))
     }
 }

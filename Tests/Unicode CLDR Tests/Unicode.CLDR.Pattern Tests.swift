@@ -1,5 +1,6 @@
 import Testing
 import Unicode_CLDR
+import Unicode_CLDR_Test_Support
 
 enum `Unicode.CLDR.Pattern Tests` {}
 
@@ -152,5 +153,20 @@ extension `Unicode.CLDR.Pattern Tests`.Test.Unit {
     func `a weekday within a date and one that stands alone differ in Finnish`() throws {
         let date = try ISO.`8601`.`1`.CalendarDate(year: 2026, month: 3, day: 3)
         #expect(date.formatted(try Unicode.CLDR.Date.Pattern("EEEE cccc"), in: .fi) == "tiistaina tiistai")
+    }
+}
+
+extension `Unicode.CLDR.Pattern Tests`.Test.Unit {
+
+    @Test
+    func `a field is read back from its pattern letter`() {
+        #expect(Unicode.CLDR.Date.Field.allCases.allSatisfy { Unicode.CLDR.Laws.spelling($0) })
+        #expect(Unicode.CLDR.Time.Field.allCases.allSatisfy { Unicode.CLDR.Laws.spelling($0) })
+    }
+
+    @Test
+    func `a letter that names a field is that field's letter`() {
+        #expect("GyMLdEcKhHkmsSabBzvOZxXQ".allSatisfy { Unicode.CLDR.Laws.reading($0, as: Unicode.CLDR.Date.Field.self) })
+        #expect("GyMLdEcKhHkmsSabBzvOZxXQ".allSatisfy { Unicode.CLDR.Laws.reading($0, as: Unicode.CLDR.Time.Field.self) })
     }
 }

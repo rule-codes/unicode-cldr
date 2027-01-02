@@ -12,7 +12,8 @@ let package = Package(
         .visionOS(.v27),
     ],
     products: [
-        .library(name: "Unicode CLDR", targets: ["Unicode CLDR"])
+        .library(name: "Unicode CLDR", targets: ["Unicode CLDR"]),
+        .library(name: "Unicode CLDR Test Support", targets: ["Unicode CLDR Test Support"]),
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
@@ -32,10 +33,16 @@ let package = Package(
                 .product(name: "Product Macro", package: "product"),
             ]
         ),
+        .target(
+            name: "Unicode CLDR Test Support",
+            dependencies: [.target(name: "Unicode CLDR")],
+            path: "Tests/Support"
+        ),
         .testTarget(
             name: "Unicode CLDR Tests",
             dependencies: [
                 .target(name: "Unicode CLDR"),
+                .target(name: "Unicode CLDR Test Support"),
                 .product(name: "ISO 4217", package: "iso-4217"),
                 .product(name: "ISO 8601-1", package: "iso-8601-1"),
             ]
